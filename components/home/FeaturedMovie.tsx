@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { GameEmblem } from "@/components/play/GameEmblem";
 
 import { gradeAnswer } from "@/lib/play/grading";
 import type { QuestionVersion } from "@/lib/play/types";
@@ -20,15 +21,20 @@ export function FeaturedMovie() {
   const [guess, setGuess] = useState("");
   const [feedback, setFeedback] = useState("");
   const [done, setDone] = useState(false);
+  const [takes, setTakes] = useState(0);
 
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const grade = gradeAnswer(puzzle, guess, 0);
+    if (grade.status !== "invalid") setTakes(count => count + 1);
     setDone(grade.status === "settled");
     setFeedback(grade.status === "settled" ? "Correct!" : grade.message ?? "Not quite. Try another title.");
   }
   return (
     <div>
+      <h2 id="featured-title" className={styles.title}>
+        Movie Night <GameEmblem key={`${takes}:${done}`} game="guess-the-movie" />
+      </h2>
       <p className={styles.clue} id="featured-clue">{puzzle.prompt}</p>
       {!done && (
         <form className={styles.form} onSubmit={check}>

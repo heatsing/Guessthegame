@@ -31,13 +31,6 @@
   text-transform: uppercase;
 }
 
-.label::before {
-  width: 1.12rem;
-  height: 1px;
-  background: currentColor;
-  content: "";
-}
-
 .prompt {
   max-width: 40ch;
   font-family: Georgia, "Times New Roman", serif;
@@ -331,6 +324,31 @@
   gap: 0.55rem;
 }
 
+.rulerComparison {
+  display: grid;
+  gap: .65rem;
+  width: min(100%, 24rem);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rulerTrack {
+  height: .75rem;
+  margin-top: .2rem;
+  border-bottom: 1px solid var(--play-line);
+  background: repeating-linear-gradient(90deg, var(--play-line) 0 1px, transparent 1px 10%) left bottom / 100% 50% no-repeat;
+}
+
+.rulerTrack i {
+  display: block;
+  height: .34rem;
+  border-radius: .2rem;
+  background: #a17334;
+  transform-origin: left;
+}
+
+.rulerComparison > :last-child i { background: var(--play-accent); }
+
 .values > div {
   min-width: 0;
   padding: 0.62rem 0.76rem;
@@ -387,8 +405,22 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .prompt, .hints li, .result, .attempt .accuracy {
+    animation: dealIn 210ms ease-out;
+  }
+  .rulerTrack i { animation: measure 480ms ease-out; }
+  .keyClue mark {
+    background-image: linear-gradient(#dceee0, #dceee0);
+    background-color: transparent;
+    background-repeat: no-repeat;
+    animation: ink 440ms ease-out;
+  }
   .primary,
   .secondary {
     transition: background-color 140ms ease, border-color 140ms ease;
   }
 }
+
+@keyframes dealIn { from { transform: translateY(.3rem); opacity: .7; } }
+@keyframes measure { from { transform: scaleX(0); } }
+@keyframes ink { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
