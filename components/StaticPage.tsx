@@ -10,7 +10,7 @@ type StaticPageProps = {
   title: string;
   lead: string;
   children: ReactNode;
-  updated?: boolean;
+  updated?: boolean | string;
 };
 
 export function StaticPage({
@@ -40,7 +40,7 @@ export function StaticPage({
         <article className="static-copy mt-8">{children}</article>
         {updated && (
           <p className="mt-10 text-sm leading-6 text-[color:var(--muted)]">
-            Last updated {formatLegalUpdated()}.
+            Last updated {formatLegalUpdated(typeof updated === "string" ? updated : undefined)}.
           </p>
         )}
       </main>

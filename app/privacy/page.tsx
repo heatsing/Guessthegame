@@ -15,6 +15,7 @@ export default function PrivacyPage() {
     <StaticPage
       path="/privacy"
       title="Privacy policy"
+      updated="2026-12-05"
       lead={`This policy covers how ${site.name} saves your place in a game and uses pseudonymous round records.`}
     >
       <h2>Playing and restoring a round</h2>
@@ -49,6 +50,14 @@ export default function PrivacyPage() {
         Closing the tab normally ends its saved session. Clearing site data in
         your browser removes your local play state. The server stores its round
         records separately.
+      </p>
+
+      <h2>Site analytics</h2>
+      <p>
+        The site loads Google Tag Manager to run Google Analytics. These tools
+        can use cookies and collect information about the pages you visit and
+        the device and browser you use. We use this information to understand
+        how people use the site.
       </p>
 
       <h2>Email and rights requests</h2>
