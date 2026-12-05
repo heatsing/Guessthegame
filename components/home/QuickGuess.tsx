@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GameEmblem } from "@/components/play/GameEmblem";
 
 import { quickGuessExampleCount, quickGuessExamples } from "./quick-guess-examples";
 import styles from "./QuickGuess.module.css";
@@ -41,8 +42,9 @@ export function QuickGuess({ initialIndex = 0 }: { initialIndex?: number }) {
     >
       <h2 className={styles.title} id="quick-guess-title">
         Quick Guess
+        <GameEmblem key={`${exampleIndex}:${answered}`} game="yes-or-no" verdict={answered ? example.answer : undefined} solved={answer === example.answer} />
       </h2>
-      <p className={styles.prompt} id="quick-guess-prompt" ref={prompt} tabIndex={-1}>
+      <p key={exampleIndex} className={styles.prompt} id="quick-guess-prompt" ref={prompt} tabIndex={-1}>
         {example.prompt}
       </p>
       <div

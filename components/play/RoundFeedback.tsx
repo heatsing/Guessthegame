@@ -83,7 +83,18 @@ export function RoundFeedback({ result, prompt, headingRef }: {
         </div>
       )}
 
-      {guess !== undefined && !sameAnswer(guess, answer) && (
+      {typeof guess === "number" && typeof answer === "number" ? (
+        <div className={styles.rulerComparison} role="group" aria-label="Measurement comparison">
+          {([["Your estimate", guess], ["Answer", answer]] as const).map(([label, value]) => (
+            <div key={label}>
+              <span>{label} · {displayAnswer(value, unit)}</span>
+              <div className={styles.rulerTrack} aria-hidden="true">
+                <i style={{ width: `${value / (Math.max(guess, answer) || 1) * 100}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : guess !== undefined && !sameAnswer(guess, answer) && (
         <dl className={styles.values}>
           <div><dt>Your guess</dt><dd>{displayAnswer(guess, unit)}</dd></div>
         </dl>

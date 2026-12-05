@@ -90,7 +90,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               unoptimized
             />
             <div className={styles.featureBody}>
-              <h2 id="featured-title">Movie Night</h2>
               <FeaturedMovie />
             </div>
           </section>

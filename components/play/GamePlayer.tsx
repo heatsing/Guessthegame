@@ -5,12 +5,13 @@ import type { FormEvent } from "react";
 import { canRevealAndContinue } from "@/lib/play/result";
 
 import styles from "./GamePlayer.module.css";
+import { GameEmblem } from "./GameEmblem";
 import { Accuracy, RoundFeedback } from "./RoundFeedback";
 import { useGameRound, type GameRoundOptions } from "./useGameRound";
 
 export function GamePlayer(options: GameRoundOptions) {
   const { gameSlug } = options;
-  const { state, pending, notice, canAdvance, act, updateInput, startOver, refs } = useGameRound(options);
+  const { state, pending, notice, canAdvance, retryNumber, act, updateInput, startOver, refs } = useGameRound(options);
   const { questionHeading, resultHeading, inputElement, firstChoice, lastHint } = refs;
   const { round, result, expired } = state;
   const waiting = pending !== null;
@@ -23,8 +24,16 @@ export function GamePlayer(options: GameRoundOptions) {
 
   return (
     <section className={styles.board} aria-labelledby="question-prompt">
-      <span className={styles.label}>{round ? `Question ${state.questionNumber}` : "Play"}</span>
-      <h2 className={styles.prompt} id="question-prompt" ref={questionHeading} tabIndex={-1}>
+      <div className={styles.label}>
+        {round && <GameEmblem
+          key={`${round.id}:${state.hints.length}:${retryNumber}:${result?.outcome ?? ""}`}
+          game={gameSlug}
+          verdict={typeof result?.answer === "boolean" ? result.answer : undefined}
+          solved={result?.outcome === "correct" || result?.outcome === "assisted" || result?.outcome === "within"}
+        />}
+        {round ? `Question ${state.questionNumber}` : "Play"}
+      </div>
+      <h2 key={round?.id} className={styles.prompt} id="question-prompt" ref={questionHeading} tabIndex={-1}>
         {round?.prompt ?? "No question is available right now."}
       </h2>
 
@@ -48,7 +57,7 @@ export function GamePlayer(options: GameRoundOptions) {
         <>
           <div className={styles.attempt} role="status">
             {state.lastAccuracy !== null && (
-              <Accuracy value={state.lastAccuracy} retry feedback={state.lastAccuracyMessage} />
+              <Accuracy key={retryNumber} value={state.lastAccuracy} retry feedback={state.lastAccuracyMessage} />
             )}
           </div>
           {round.answerType === "boolean" ? (

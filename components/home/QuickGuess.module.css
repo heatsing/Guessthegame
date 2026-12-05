@@ -9,6 +9,10 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
   color: var(--home-accent, #14533d);
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(1.65rem, 3vw, 2.35rem);
@@ -45,6 +49,11 @@
 .next {
   cursor: pointer;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .prompt, .feedback:not(:empty) { animation: uncover 220ms ease-out; }
+}
+@keyframes uncover { from { transform: translateY(.25rem); opacity: .7; } }
 
 .choices button:not([aria-disabled="true"]):hover {
   border-color: var(--home-accent, #14533d);

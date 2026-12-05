@@ -50,6 +50,7 @@ export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOpt
   const [state, setState] = useState(() => newRoundState(initialRound));
   const [pending, setPending] = useState<Pending | null>(null);
   const [notice, setNotice] = useState("");
+  const [retryNumber, setRetryNumber] = useState(0);
   const current = useRef(state);
   const sessionId = useRef("");
   const busy = useRef(false);
@@ -213,6 +214,7 @@ export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOpt
       if (!latest()) return;
       if (response.status === "retry") {
         focus.current = "input";
+        setRetryNumber(number => number + 1);
         save({ ...current.current, lastAccuracy: response.accuracy, lastAccuracyMessage: response.message });
         return;
       }
@@ -248,7 +250,7 @@ export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOpt
   }
 
   return {
-    state, pending, notice,
+    state, pending, notice, retryNumber,
     canAdvance: !state.expired && canAdvanceAfter(state.result),
     act, updateInput, startOver,
     refs: { questionHeading, resultHeading, inputElement, firstChoice, lastHint },
