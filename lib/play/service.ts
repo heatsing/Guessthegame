@@ -1,12 +1,18 @@
+import { dailyDate, dailyOrderSeed, dailyRoundLimit } from "../daily";
 import { gradeChoice, publicChoices } from "./choices";
 import { gradeAnswer, revealTitle, withResultAccuracy } from "./grading";
 import { canAdvanceAfter } from "./result";
+import { sliderIssue } from "./slider";
+import { publicSpelling, submitTile } from "./spelling";
 import { getQuestionStore, type QuestionStore } from "./store";
-import { PASS_ACCURACY, type PlayGame, type PrivateRound, type PublicRound } from "./types";
+import { PASS_ACCURACY, type PlayGame, type PlayResult, type PlaySpelling, type PrivateRound, type PublicRound } from "./types";
 
 export function toPublicRound(round: PrivateRound): PublicRound {
   const { question } = round;
   const choices = publicChoices(round);
+  const spelling = publicSpelling(round);
+  const slider = question.answerConfig.type === "number" && !sliderIssue(question)
+    ? question.answerConfig.slider : undefined;
   return {
     id: round.id,
     questionId: question.questionId,
@@ -15,28 +21,45 @@ export function toPublicRound(round: PrivateRound): PublicRound {
     answerType: question.answerConfig.type,
     ...(question.answerConfig.type === "number" ? { unit: question.answerConfig.unit } : {}),
     ...(choices ? { choices } : {}),
+    ...(spelling ? { spelling } : {}),
+    ...(slider ? { slider: { min: slider.min, max: slider.max, step: slider.step } } : {}),
   };
 }
 
-export async function loadGame(game: PlayGame, selection: { topic?: string; difficulty?: string }) {
+export async function loadPuzzlePreview(gameSlug: "yes-or-no" | "guess-the-movie"): Promise<PublicRound | null> {
   try {
     const store = await getQuestionStore();
-    const [round, topics] = await Promise.all([
-      store.startRound(game.slug, selection),
+    const round = await store.startRound(gameSlug);
+    if (!round) return null;
+    const { id, question } = round;
+    return { id, questionId: question.questionId, revision: question.revision, prompt: question.prompt, answerType: question.answerConfig.type };
+  } catch (error) {
+    console.error("Could not load homepage puzzle", gameSlug, error);
+    return null;
+  }
+}
+
+export async function loadGame(game: PlayGame, selection: { topic?: string; difficulty?: string }, daily?: string) {
+  try {
+    const store = await getQuestionStore();
+    const [round, topics, available] = await Promise.all([
+      store.startRound(game.slug, { ...selection, dailySeed: daily ? dailyOrderSeed(daily) : undefined }),
       store.listTopics(game.slug),
+      daily ? store.countAvailable(game.slug, selection) : Promise.resolve(0),
     ]);
-    return { round: round && toPublicRound(round), topics };
+    return { round: round && toPublicRound(round), topics, dailyCount: Math.min(dailyRoundLimit, available) };
   } catch (error) {
     console.error("Could not load first question", game.slug, error);
-    return { round: null, topics: [] };
+    return { round: null, topics: [], dailyCount: 0 };
   }
 }
 
 type RoundRequest = { roundId: string; sessionId: string };
 type RevisionRequest = RoundRequest & { revision: number };
 type CheckRequest = RevisionRequest & { action: "check" } & (
-  { guess: string | number | boolean; choiceId?: never } |
-  { choiceId: string; guess?: never }
+  { guess: string | number | boolean; choiceId?: never; tileId?: never; position?: never } |
+  { choiceId: string; guess?: never; tileId?: never; position?: never } |
+  { tileId: string; position: number; guess?: never; choiceId?: never }
 );
 
 export type RoundAction =
@@ -56,21 +79,36 @@ function gradeCheck(round: PrivateRound, request: CheckRequest) {
     : gradeChoice(round, request.choiceId);
 }
 
+function withSpellingAssistance(round: PrivateRound, result: PlayResult): PlayResult {
+  if (round.question.gameSlug !== "guess-the-word" || !round.spellingProgress?.rejected.length ||
+      (result.outcome !== "correct" && result.outcome !== "assisted")) return result;
+
+  return { ...result, outcome: "assisted", accuracy: Math.min(result.accuracy ?? 90, 90) };
+}
+
 export async function loadNextRound(
   store: QuestionStore,
   gameSlug: string,
-  { roundId, sessionId, ...selection }: RoundRequest & NonNullable<Parameters<QuestionStore["startRound"]>[1]>,
+  { roundId, sessionId, daily, ...selection }: RoundRequest & NonNullable<Parameters<QuestionStore["startRound"]>[1]> & { daily?: string },
 ) {
+  if (daily && daily !== dailyDate()) {
+    return { status: 410, body: { code: "expired", message: "This daily set has ended. Refresh for today’s questions." } };
+  }
   const previous = await store.getRound(gameSlug, roundId);
   if (!previous || previous.sessionId !== sessionId) return { status: 410, body: expired };
 
   const result = previous.result && withResultAccuracy(previous.question, previous.result);
   if (!canAdvanceAfter(result)) {
-    return { status: 409, body: { message: `Score more than ${PASS_ACCURACY}% to unlock the next question.` } };
+    const message = previous.question.answerConfig.type === "number"
+      ? "Make an estimate within this question's tolerance to continue."
+      : `Score more than ${PASS_ACCURACY}% to unlock the next question.`;
+    return { status: 409, body: { message } };
   }
 
   const recentQuestionIds = [previous.question.questionId, ...(selection.recentQuestionIds ?? [])];
-  const next = await store.startRound(gameSlug, { ...selection, recentQuestionIds, sessionId });
+  const next = await store.startRound(gameSlug, {
+    ...selection, recentQuestionIds, sessionId, dailySeed: daily ? dailyOrderSeed(daily) : undefined,
+  });
   return next
     ? { status: 200, body: { round: toPublicRound(next) } }
     : { status: 404, body: { message: "No questions are available for this selection." } };
@@ -118,7 +156,29 @@ export async function handleRoundAction(store: QuestionStore, gameSlug: string, 
       };
     }
 
-    if (result) return { status: 200, body: { status: "settled", result } };
+    if (result) {
+      const spelling = request.action === "check" && request.tileId !== undefined ? publicSpelling(round) : undefined;
+      return { status: 200, body: { status: "settled", result, ...(spelling ? { spelling } : {}) } };
+    }
+
+    if (request.action === "check" && request.tileId !== undefined) {
+      const submission = submitTile(round, request.tileId, request.position);
+      if (submission.status === "invalid") {
+        return { status: 422, body: { code: "invalid", message: submission.message } };
+      }
+      const { status, outcome, spelling, progress, completedWord } = submission;
+      if (completedWord !== undefined) {
+        const wordGrade = gradeAnswer(question, completedWord, round.hintCount);
+        if (wordGrade.status !== "settled") {
+          return { status: 422, body: { code: "invalid", message: "This spelling question is unavailable." } };
+        }
+        const result = withSpellingAssistance(round, wordGrade.result);
+        if (!await store.saveRound(round, { ...save, spellingProgress: progress, result })) continue;
+        return { status: 200, body: { status: "settled", result, spelling } };
+      }
+      if (progress && !await store.saveRound(round, { ...save, spellingProgress: progress })) continue;
+      return { status: 200, body: { status, outcome, spelling } satisfies PlaySpelling };
+    }
 
     const grade = request.action === "check"
       ? gradeCheck(round, request)
@@ -130,8 +190,23 @@ export async function handleRoundAction(store: QuestionStore, gameSlug: string, 
       if (round.sessionId === null && !await store.saveRound(round, save)) continue;
       return { status: 200, body: grade };
     }
-    if (await store.saveRound(round, { ...save, result: grade.result })) {
-      return { status: 200, body: grade };
+    if (typeof grade.result.guess === "boolean") {
+      const firstGuess = round.firstBooleanGuess ?? grade.result.guess;
+      if (grade.result.outcome === "incorrect") {
+        const newMistake = round.firstBooleanGuess === undefined;
+        if (newMistake && !await store.saveRound(round, { ...save, firstBooleanGuess: firstGuess })) continue;
+        return { status: 200, body: { status: "retry", accuracy: 0, newMistake, message: "Check the conditions and try again." } };
+      }
+      const assisted = firstGuess !== grade.result.guess || round.hintCount > 0;
+      const result = assisted
+        ? { ...grade.result, firstGuess, outcome: "assisted" as const, accuracy: 90 }
+        : { ...grade.result, firstGuess };
+      if (!await store.saveRound(round, { ...save, firstBooleanGuess: firstGuess, result })) continue;
+      return { status: 200, body: { status: "settled", result } };
+    }
+    const finalResult = withSpellingAssistance(round, grade.result);
+    if (await store.saveRound(round, { ...save, result: finalResult })) {
+      return { status: 200, body: { ...grade, result: finalResult } };
     }
   }
   return { status: 409, body: { message: "The question is still updating. Try again." } };

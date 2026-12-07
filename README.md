@@ -1,13 +1,18 @@
 # Guess the Game
 
-[Guess the Game](https://guessthegame.net) is an English site for guessing from written clues. The first question renders on the server. Play continues on the same page with hints, answer explanations, and the next question.
+[Guess the Game](https://guessthegame.net) is an English site for clue games and color matching. The first written clue renders on the server. Play continues on the same page with hints, answer explanations, and the next question.
 
+- Guess the Color at `/guess-the-color`
 - Guess the Movie at `/guess-the-movie`
 - Guess the Book at `/guess-the-book`
+- Guess the Word at `/guess-the-word`
+- Guess the Plant at `/guess-the-plant`
 - Guess the Size at `/guess-the-size`
 - Yes or No? at `/yes-or-no`
 
 The application uses Next.js App Router, TypeScript, and OpenNext for Cloudflare Workers. The separate Cloudflare D1 question bank is available through the `PLAY_DB` binding. Publishing a reviewed revision makes it available to new rounds without a site deployment.
+
+The six clue games on the homepage open a daily set of up to seven published questions. The same routes offer continuous practice without the daily mode. Guess the Color generates seven stages from the date. Daily sets start at midnight UTC−6.
 
 ## Local development
 

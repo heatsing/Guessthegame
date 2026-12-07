@@ -1,4 +1,4 @@
-import { currentResult, SIZE_ERROR_LIMIT } from "./result";
+import { approvedResultArt, currentResult, SIZE_ERROR_LIMIT } from "./result";
 import { requiredReleaseYear, titleIdentifierIssue, type TitleIdentifierIssue } from "./title-identifiers";
 import { PASS_ACCURACY, type PlayResult, type PlayRetry, type QuestionVersion } from "./types";
 
@@ -70,13 +70,20 @@ function titleAccuracy(
   return candidates.sort((a, b) => b.accuracy - a.accuracy || b.score - a.score)[0] ?? { accuracy: 0 };
 }
 
-function numberAccuracy(guess: number, target: number): number {
-  if (target === 0) return guess === 0 ? 100 : 0;
-  const error = Math.abs(guess - target) / target * 100;
-  if (Math.abs(error - SIZE_ERROR_LIMIT) <= Number.EPSILON * 100) return PASS_ACCURACY;
+function gradeMeasurement(guess: number, target: number, tolerancePercent?: number) {
+  const configuredTolerance = typeof tolerancePercent === "number" && tolerancePercent > 0 && tolerancePercent <= 100
+    ? tolerancePercent : undefined;
+  const tolerance = configuredTolerance ?? SIZE_ERROR_LIMIT;
+  const error = target === 0
+    ? (guess === 0 ? 0 : Infinity)
+    : Math.abs(guess - target) / target * 100;
+  const atBoundary = error > 0 && Math.abs(error - tolerance) <= Number.EPSILON * 100;
+  const cutoff = 100 - tolerance;
   const raw = 100 - error;
   const rounded = percentage(raw);
-  return rounded === PASS_ACCURACY ? raw : rounded;
+  const keepPrecision = rounded === cutoff || rounded === PASS_ACCURACY;
+  const accuracy = atBoundary ? cutoff : keepPrecision ? Math.max(0, raw) : rounded;
+  return { accuracy, within: !atBoundary && error < tolerance, tolerancePercent: configuredTolerance };
 }
 
 export function withResultAccuracy(question: QuestionVersion, result: PlayResult): PlayResult {
@@ -89,7 +96,7 @@ export function withResultAccuracy(question: QuestionVersion, result: PlayResult
     return { ...result, accuracy };
   }
   if (answerConfig.type === "number" && typeof guess === "number") {
-    return { ...result, accuracy: numberAccuracy(guess, answerConfig.target) };
+    return { ...result, accuracy: gradeMeasurement(guess, answerConfig.target, answerConfig.tolerancePercent).accuracy };
   }
   if (answerConfig.type === "boolean" && typeof guess === "boolean") {
     return { ...result, accuracy: guess === answerConfig.answer ? 100 : 0 };
@@ -112,9 +119,13 @@ export function gradeAnswer(
       }
       const { accuracy, message } = titleAccuracy(guess, answerConfig.answer, answerConfig.aliases, question.gameSlug);
       if (accuracy <= PASS_ACCURACY) return { status: "retry", accuracy, ...(message && { message }) };
+      const art = approvedResultArt(question);
       return {
         status: "settled",
-        result: { ...details, outcome: hintCount ? "assisted" : "correct", accuracy, answer: answerConfig.answer, guess },
+        result: {
+          ...details, outcome: hintCount ? "assisted" : "correct", accuracy, answer: answerConfig.answer, guess,
+          ...(art ? { art } : {}),
+        },
       };
     }
     case "number": {
@@ -123,13 +134,16 @@ export function gradeAnswer(
       if (submitted === null) {
         return { status: "invalid", message: `Enter a non-negative number in ${unit}.` };
       }
-      const accuracy = numberAccuracy(submitted, target);
-      if (accuracy <= PASS_ACCURACY) {
+      const { accuracy, within, tolerancePercent } = gradeMeasurement(submitted, target, answerConfig.tolerancePercent);
+      if (!within) {
         return { status: "retry", accuracy, message: submitted < target ? "Too low" : "Too high" };
       }
       return {
         status: "settled",
-        result: currentResult({ ...details, outcome: "within", accuracy, answer: target, guess: submitted, unit }, question.gameSlug),
+        result: currentResult({
+          ...details, outcome: "within", accuracy, answer: target, guess: submitted, unit,
+          ...(tolerancePercent === undefined ? {} : { tolerancePercent }),
+        }, question.gameSlug),
       };
     }
     case "boolean":

@@ -5,8 +5,8 @@ import { mock } from "node:test";
 import { getPlatformProxy } from "wrangler";
 
 import { QuestionStore } from "../lib/play/store";
-import { handleRoundAction, loadNextRound, toPublicRound } from "../lib/play/service";
-import type { PlayResult } from "../lib/play/types";
+import { handleRoundAction, loadNextRound, toPublicRound, type RoundAction } from "../lib/play/service";
+import type { PlayResult, PublicChoice } from "../lib/play/types";
 
 async function testStore() {
   const platform = await getPlatformProxy<CloudflareEnv>({
@@ -49,6 +49,7 @@ async function testStore() {
       ]);
     }
     await applyMigration("0003_question_availability.sql");
+    await applyMigration("0004_round_interactions.sql");
     assert.deepEqual(await db.prepare("SELECT available_at FROM questions WHERE id = 'alpha'").first(), {
       available_at: null,
     });
@@ -139,9 +140,11 @@ async function testStore() {
 
     const bookGame = "guess-the-book";
     const logicGame = "yes-or-no";
+    const wordGame = "guess-the-word";
     for (const [slug, answerConfig] of [
-      [bookGame, { type: "title", answer: "Treasure Island", aliases: [] }],
+      [bookGame, { type: "title", answer: "Alice's Adventures in Wonderland", aliases: [], resultArt: "rabbit-watch" }],
       [logicGame, { type: "boolean", answer: false }],
+      [wordGame, { type: "title", answer: "letter", aliases: [], spelling: { decoys: ["j", "z"] } }],
     ] as const) {
       await db.batch([
         db.prepare(`
@@ -150,20 +153,29 @@ async function testStore() {
         `).bind(slug, slug),
         db.prepare(`
           INSERT INTO question_revisions (question_id, revision, prompt, hints_json, answer_config_json, explanation, sources_json, created_at)
-          VALUES (?, 1, 'Feedback clue', '[]', ?, 'Answer explained', '[]', 1)
-        `).bind(slug, JSON.stringify(answerConfig)),
+          VALUES (?, 1, 'Feedback clue', ?, ?, 'Answer explained', '[]', 1)
+        `).bind(slug, JSON.stringify(slug === logicGame ? ["Check the stated condition."] : []), JSON.stringify(answerConfig)),
       ]);
     }
 
     const bookRound = await store.startRound(bookGame);
     assert.ok(bookRound);
+    assert.equal("art" in toPublicRound(bookRound), false);
+    assert.equal("resultArt" in toPublicRound(bookRound), false);
     const bookIdentity = { roundId: bookRound.id, revision: 1, sessionId: "book-feedback" };
     const skippedBook = await handleRoundAction(store, bookGame, { ...bookIdentity, action: "reveal" });
     assert.equal("result" in skippedBook.body && skippedBook.body.result?.outcome, "skipped");
+    assert.equal("result" in skippedBook.body && skippedBook.body.result?.art, undefined);
     assert.equal((await loadNextRound(store, bookGame, bookIdentity)).status, 200);
     const [bookStats] = await store.getStatistics(bookGame);
     assert.equal(bookStats.skipped, 1);
     assert.equal(bookStats.independentCorrect, 0);
+    const solvedBookRound = await store.startRound(bookGame);
+    assert.ok(solvedBookRound);
+    const solvedBook = await handleRoundAction(store, bookGame, {
+      ...bookIdentity, roundId: solvedBookRound.id, action: "check", guess: "Alice's Adventures in Wonderland",
+    });
+    assert.equal("result" in solvedBook.body && solvedBook.body.result?.art, "rabbit-watch");
 
     const logicRound = await store.startRound(logicGame);
     assert.ok(logicRound);
@@ -171,12 +183,98 @@ async function testStore() {
     const logicChoices = toPublicRound(logicRound).choices;
     assert.deepEqual(logicChoices?.map(({ label }) => label), ["Yes", "No"]);
     assert.ok(logicChoices);
-    const firstChoice = await handleRoundAction(store, logicGame, { ...logicIdentity, action: "check", choiceId: logicChoices[0].id });
-    assert.equal("result" in firstChoice.body && firstChoice.body.result?.outcome, "incorrect");
-    assert.equal("result" in firstChoice.body && firstChoice.body.result?.explanation, "Answer explained");
+    const wrongLogic = { ...logicIdentity, action: "check" as const, choiceId: logicChoices[0].id };
+    const firstChoices = await Promise.all([
+      handleRoundAction(store, logicGame, wrongLogic),
+      handleRoundAction(store, logicGame, wrongLogic),
+    ]);
+    assert.ok(firstChoices.every(({ status, body }) => status === 200 && "accuracy" in body && body.accuracy === 0 && !("result" in body)));
+    assert.equal(firstChoices.filter(({ body }) => "newMistake" in body && body.newMistake).length, 1);
+    assert.equal((await store.getRound(logicGame, logicRound.id))?.firstBooleanGuess, true);
+    assert.equal((await loadNextRound(store, logicGame, logicIdentity)).status, 409);
     const secondChoice = await handleRoundAction(store, logicGame, { ...logicIdentity, action: "check", guess: false });
-    assert.deepEqual(secondChoice, firstChoice);
+    assert.equal("result" in secondChoice.body && secondChoice.body.result?.outcome, "assisted");
+    assert.equal("result" in secondChoice.body && secondChoice.body.result?.accuracy, 90);
+    assert.equal("result" in secondChoice.body && secondChoice.body.result?.firstGuess, true);
+    assert.deepEqual(await handleRoundAction(store, logicGame, wrongLogic), secondChoice);
     assert.equal((await loadNextRound(store, logicGame, logicIdentity)).status, 200);
+    const immediateLogic = await store.startRound(logicGame);
+    assert.ok(immediateLogic);
+    const immediate = await handleRoundAction(store, logicGame, {
+      ...logicIdentity, roundId: immediateLogic.id, action: "check", guess: false,
+    });
+    assert.equal("result" in immediate.body && immediate.body.result?.accuracy, 100);
+    assert.equal("result" in immediate.body && immediate.body.result?.firstGuess, false);
+    assert.equal((await store.getRound(logicGame, immediateLogic.id))?.firstBooleanGuess, false);
+
+    const hintedLogic = await store.startRound(logicGame);
+    assert.ok(hintedLogic);
+    const hintedLogicIdentity = { ...logicIdentity, roundId: hintedLogic.id };
+    const earnedHint = await handleRoundAction(store, logicGame, { ...hintedLogicIdentity, action: "hint", hintCount: 0 });
+    assert.equal("hint" in earnedHint.body && earnedHint.body.hint, "Check the stated condition.");
+    const hinted = await handleRoundAction(store, logicGame, { ...hintedLogicIdentity, action: "check", guess: false });
+    assert.equal("result" in hinted.body && hinted.body.result?.outcome, "assisted");
+    assert.equal("result" in hinted.body && hinted.body.result?.accuracy, 90);
+    assert.equal("result" in hinted.body && hinted.body.result?.firstGuess, false);
+
+    const wordRound = await store.startRound(wordGame);
+    assert.ok(wordRound);
+    const wordIdentity = { roundId: wordRound.id, revision: 1, sessionId: "word-tiles" };
+    const board = toPublicRound(wordRound).spelling;
+    assert.ok(board);
+    assert.equal(board.length, 6);
+    assert.deepEqual(board.accepted, []);
+    assert.equal(board.mistakes, 0);
+    assert.deepEqual(board.tiles.map(({ label }) => label).sort(), ["E", "E", "J", "L", "R", "T", "T", "Z"]);
+    assert.ok(board.tiles.every((tile) => Object.keys(tile).sort().join(",") === "id,label"));
+    assert.equal(new Set(board.tiles.map(({ id }) => id)).size, 8);
+    const wrongTile = board.tiles.find(({ label }) => label === "J");
+    assert.ok(wrongTile);
+    const wrongPlacement = { ...wordIdentity, action: "check" as const, tileId: wrongTile.id, position: 0 };
+    const placements = await Promise.all([
+      handleRoundAction(store, wordGame, wrongPlacement),
+      handleRoundAction(store, wordGame, wrongPlacement),
+    ]);
+    assert.deepEqual(placements.map(({ body }) => "outcome" in body && body.outcome).sort(), ["duplicate", "rejected"]);
+    assert.ok(placements.every(({ body }) => "spelling" in body && body.spelling?.mistakes === 1 &&
+      !("progress" in body) && !("completedWord" in body) && !("result" in body)));
+    const unknownTile = await handleRoundAction(store, wordGame, { ...wrongPlacement, tileId: logicChoices[0].id });
+    assert.equal(unknownTile.status, 422);
+
+    const usedTiles = new Set<string>();
+    for (const [position, letter] of Array.from("LETTER").entries()) {
+      const tile: PublicChoice | undefined = board.tiles.find(({ id, label }) => label === letter && !usedTiles.has(id));
+      assert.ok(tile);
+      usedTiles.add(tile.id);
+      const correctPlacement: RoundAction = { ...wordIdentity, action: "check", tileId: tile.id, position };
+      const placed = await handleRoundAction(store, wordGame, correctPlacement);
+      if (position === board.length - 1) {
+        assert.equal("result" in placed.body && placed.body.result?.answer, "letter");
+        assert.equal("result" in placed.body && placed.body.result?.outcome, "assisted");
+        assert.equal("result" in placed.body && placed.body.result?.accuracy, 90);
+        assert.deepEqual("spelling" in placed.body && placed.body.spelling?.accepted, [...usedTiles]);
+        assert.equal("spelling" in placed.body && placed.body.spelling?.mistakes, 1);
+        assert.deepEqual(await handleRoundAction(store, wordGame, correctPlacement), placed);
+      } else {
+        assert.equal("outcome" in placed.body && placed.body.outcome, "accepted");
+        const resumed = await handleRoundAction(store, wordGame, { ...wordIdentity, action: "resume" });
+        assert.deepEqual("round" in resumed.body && resumed.body.round?.spelling?.accepted, [...usedTiles]);
+      }
+    }
+    const typedWord = await store.startRound(wordGame);
+    assert.ok(typedWord);
+    const typedWordIdentity = { ...wordIdentity, roundId: typedWord.id };
+    const typedWrongTile = toPublicRound(typedWord).spelling?.tiles.find(({ label }) => label === "J");
+    assert.ok(typedWrongTile);
+    const typedWordError = await handleRoundAction(store, wordGame, {
+      ...typedWordIdentity, action: "check", tileId: typedWrongTile.id, position: 0,
+    });
+    assert.equal("outcome" in typedWordError.body && typedWordError.body.outcome, "rejected");
+    const typedCorrect = await handleRoundAction(store, wordGame, {
+      ...typedWordIdentity, action: "check", guess: "letter",
+    });
+    assert.equal("result" in typedCorrect.body && typedCorrect.body.result?.outcome, "assisted");
+    assert.equal("result" in typedCorrect.body && typedCorrect.body.result?.accuracy, 90);
 
     const scheduledGame = "guess-the-size";
     const availableAt = Date.UTC(2030, 0, 1);
@@ -189,18 +287,26 @@ async function testStore() {
       db.prepare(`
         INSERT INTO question_revisions (question_id, revision, prompt, hints_json, answer_config_json, explanation, sources_json, created_at)
         VALUES ('scheduled', 1, 'Scheduled clue', '[]', ?, 'Answer explained', '[]', 1)
-      `).bind(JSON.stringify({ type: "number", target: 5, unit: "cm", min: 4, max: 6, distractors: [1, 10, 12] })),
+      `).bind(JSON.stringify({
+        type: "number", target: 5, unit: "cm", min: 4, max: 6, distractors: [1, 10, 12],
+        slider: { min: 0, max: 12, step: 1 }, tolerancePercent: 50,
+      })),
     ]);
     let now = availableAt - 1;
     const clock = mock.method(Date, "now", () => now);
     try {
       assert.equal(await store.startRound(scheduledGame), null);
+      assert.equal(await store.countAvailable(scheduledGame, { topic: "scheduled" }), 0);
       assert.deepEqual(await store.listTopics(scheduledGame), []);
 
       now = availableAt;
       const opened = await store.startRound(scheduledGame, { topic: "scheduled" });
       assert.ok(opened);
       assert.equal(opened.question.questionId, "scheduled");
+      assert.equal(await store.countAvailable(scheduledGame, { topic: "scheduled" }), 1);
+      assert.equal(await store.countAvailable(scheduledGame, { topic: "unavailable" }), 0);
+      assert.deepEqual(toPublicRound(opened).slider, { min: 0, max: 12, step: 1 });
+      assert.equal("tolerancePercent" in toPublicRound(opened), false);
       assert.deepEqual(await store.listTopics(scheduledGame), [{ slug: "scheduled", name: "Scheduled" }]);
 
       await db.prepare("UPDATE questions SET available_at = ? WHERE id = 'scheduled'").bind(availableAt + 1).run();
@@ -227,9 +333,20 @@ async function testStore() {
         ...numberIdentity, action: "check", choiceId: correctChoice.id,
       });
       assert.equal("result" in settledChoice.body && settledChoice.body.result?.accuracy, 100);
+      assert.equal("result" in settledChoice.body && settledChoice.body.result?.tolerancePercent, 50);
       assert.deepEqual(await handleRoundAction(store, scheduledGame, {
         ...numberIdentity, action: "check", guess: "99",
       }), settledChoice);
+
+      now = availableAt + 1;
+      const toleranceRound = await store.startRound(scheduledGame);
+      assert.ok(toleranceRound);
+      const toleranceIdentity = { ...numberIdentity, roundId: toleranceRound.id };
+      const withinTolerance = await handleRoundAction(store, scheduledGame, {
+        ...toleranceIdentity, action: "check", guess: 3,
+      });
+      assert.equal("result" in withinTolerance.body && withinTolerance.body.result?.accuracy, 60);
+      assert.equal((await loadNextRound(store, scheduledGame, toleranceIdentity)).status, 200);
     } finally {
       clock.mock.restore();
     }

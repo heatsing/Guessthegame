@@ -1,0 +1,295 @@
+.game {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--color-ink);
+  border-radius: 26px;
+  background: var(--color-surface);
+  box-shadow: 0 6px 0 var(--color-ink);
+}
+
+.topBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: clamp(14px, 4vw, 24px) clamp(16px, 4vw, 28px) 4px;
+  background: #e2f2e4;
+}
+
+.topBar h1 {
+  font-size: clamp(1.7rem, 5.4vw, 2.45rem);
+  font-weight: 880;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+
+.progress,
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.875rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.dots {
+  gap: 4px;
+}
+
+.dots i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: #fffdf6;
+}
+
+.dots i[data-done="true"] { background: #8ad3b7; }
+.dots i[data-done="true"]:nth-child(2n) { background: #fbce65; }
+.dots i[data-done="true"]:nth-child(3n) { background: #b6a8fb; }
+.dots i[data-current="true"] { box-shadow: 0 0 0 2px #e2f2e4, 0 0 0 3.5px currentColor; }
+
+.scene {
+  overflow: hidden;
+  background-color: #e2f2e4;
+  background-image: radial-gradient(#4b816424 1px, transparent 1px);
+  background-size: 13px 13px;
+  border-bottom: 3px solid var(--color-ink);
+}
+
+.stageHeading {
+  position: relative;
+  z-index: 2;
+  padding: 14px 12px 0;
+  text-align: center;
+  font-size: clamp(1rem, 3.5vw, 1.25rem);
+  font-weight: 720;
+  line-height: 1.3;
+}
+
+.stageHeading:focus {
+  outline: none;
+}
+
+.garden {
+  position: relative;
+  display: grid;
+  min-height: clamp(170px, 40vw, 278px);
+  place-items: center;
+  isolation: isolate;
+}
+
+.leaf {
+  position: absolute;
+  inset: 9% 19% 12%;
+  transform: rotate(-9deg);
+  border: 3px solid var(--color-ink);
+  border-radius: 78% 12% 72% 16% / 81% 18% 83% 18%;
+  background: #d8e9c6;
+}
+
+.leaf::after {
+  position: absolute;
+  inset: 48% 12% auto;
+  height: 2px;
+  transform: rotate(-7deg);
+  border-radius: 50%;
+  background-color: #17271922;
+  content: "";
+}
+
+.leaf[data-visible="true"]::after {
+  opacity: 0;
+}
+
+.pip {
+  align-self: center;
+  justify-self: center;
+  width: min(56%, 365px);
+  max-height: clamp(155px, 31vw, 225px);
+  z-index: 2;
+  transform: translateY(8%);
+}
+
+.branch {
+  position: absolute;
+  inset: auto -7% 6% -8%;
+  height: clamp(20px, 4vw, 32px);
+  transform: rotate(-5deg);
+  border: 3px solid var(--color-ink);
+  border-radius: 60% 22% 45% 16%;
+  background: #ad6846;
+  box-shadow: inset 0 5px #d5975d;
+}
+
+.panel {
+  display: grid;
+  gap: 15px;
+  padding: clamp(16px, 4vw, 24px) clamp(14px, 4vw, 34px) 12px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(0.82rem, 2.85vw, 1rem);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.steps b {
+  display: block;
+  color: #7347a4;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  margin-bottom: 3px;
+}
+
+.steps li:nth-child(2) b { color: #996320; }
+.steps li:nth-child(3) b { color: #286b46; }
+
+.action {
+  width: 100%;
+  min-height: 49px;
+  padding: 9px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  background: #ffd14f;
+  box-shadow: 0 3px 0 var(--color-ink);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: clamp(1rem, 3.5vw, 1.16rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.action:hover:not(:disabled) { background: #ffe181; }
+.action:active:not(:disabled) { transform: translateY(2px); }
+.action:disabled { cursor: wait; opacity: 0.7; }
+.action:focus-visible, .sliderLabel input:focus-visible {
+  outline: 3px solid #7444ae;
+  outline-offset: 4px;
+}
+
+.timer {
+  height: 11px;
+  margin: 12px 0;
+  overflow: hidden;
+  border: 1px solid var(--color-ink);
+  border-radius: 99px;
+  background: #f0e9f7;
+}
+
+.timer span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: #8755bd;
+  animation: view-timer 3s linear forwards;
+}
+
+@keyframes view-timer { to { transform: scaleX(0); } }
+
+.controls, .controls fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sliderLabel {
+  display: grid;
+  gap: 7px;
+}
+
+.sliderLabel > span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.91rem;
+  font-weight: 680;
+}
+
+.sliderLabel output, .tally { font-variant-numeric: tabular-nums; }
+
+.sliderLabel input {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 16px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.sliderLabel input::-webkit-slider-thumb {
+  appearance: none;
+  width: 27px;
+  height: 27px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: #fffcf1;
+  box-shadow: 0 1px 3px #25113244;
+}
+
+.sliderLabel input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: #fffcf1;
+  box-shadow: 0 1px 3px #25113244;
+}
+
+.comparison {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.comparison div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+}
+
+.comparison span[aria-hidden="true"] {
+  display: block;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--color-ink);
+  border-radius: 7px;
+}
+
+.finished { text-align: center; }
+.finished strong { display: block; font-size: 2rem; }
+.finished a { display: inline-block; padding: 8px 0 0; text-decoration: underline; text-underline-offset: 3px; }
+.error { color: #94263c; text-align: center; }
+
+.tally {
+  padding: 1px 12px 15px;
+  color: #534264;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 390px) {
+  .progress { gap: 6px; }
+  .dots i { width: 10px; height: 10px; }
+  .leaf { inset-inline: 12%; }
+  .pip { width: 64%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer span { animation: none; }
+}

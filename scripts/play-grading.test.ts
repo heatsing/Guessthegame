@@ -60,6 +60,7 @@ const size = question({ type: "number", target: 12, min: 10, max: 14, unit: "mm"
 for (const [guess, expected] of [["10", 83.33], ["14", 83.33], ["14.01", 83.25], ["9.99", 83.25]] as const) {
   const grade = gradeAnswer(size, guess, 0);
   assert.equal(grade.status === "settled" && grade.result.accuracy, expected);
+  assert.equal(grade.status === "settled" && grade.result.tolerancePercent, undefined);
 }
 assert.deepEqual(gradeAnswer(size, "9.6", 0), { status: "retry", accuracy: 80, message: "Too low" });
 assert.deepEqual(gradeAnswer(size, "14.4", 0), { status: "retry", accuracy: 80, message: "Too high" });
@@ -85,6 +86,18 @@ for (const guess of ["", "-0.01", "1 cm", "1e1", "NaN", Infinity, false]) {
   assert.equal(gradeAnswer(size, guess, 0).status, "invalid");
 }
 assert.equal(revealTitle(size).status, "invalid");
+
+const tolerantSize = question({ type: "number", target: 12, min: 10, max: 14, unit: "mm", tolerancePercent: 30 });
+const underEighty = gradeAnswer(tolerantSize, "8.5", 0);
+assert.ok(underEighty.status === "settled" && canAdvanceAfter(underEighty.result));
+assert.equal(underEighty.result.accuracy, 70.83);
+assert.equal(underEighty.result.tolerancePercent, 30);
+assert.deepEqual(gradeAnswer(tolerantSize, "8.4", 0), { status: "retry", accuracy: 70, message: "Too low" });
+assert.deepEqual(gradeAnswer(tolerantSize, "15.6", 0), { status: "retry", accuracy: 70, message: "Too high" });
+assert.equal(gradeAnswer(tolerantSize, "8.40001", 0).status, "settled");
+const narrowSize = question({ type: "number", target: 12, min: 10, max: 14, unit: "mm", tolerancePercent: 5 });
+assert.deepEqual(gradeAnswer(narrowSize, "11.4", 0), { status: "retry", accuracy: 95, message: "Too low" });
+assert.equal(gradeAnswer(narrowSize, "11.41", 0).status, "settled");
 
 const yesNo = question({ type: "boolean", answer: false });
 const no = gradeAnswer(yesNo, false, 0);

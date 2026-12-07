@@ -1,0 +1,250 @@
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.8rem;
+}
+
+.panels:not(:has(.hints, .result)) {
+  align-items: stretch;
+}
+
+.panel {
+  --puzzle-ink: var(--home-ink, #2a1344);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 13.25rem;
+  padding: clamp(0.8rem, 1.7vw, 1.25rem);
+  border: 2px solid var(--puzzle-ink);
+  border-radius: 1rem;
+  box-shadow: 0 3px var(--puzzle-ink);
+  background: #c9f7e9;
+  color: var(--puzzle-ink);
+  font-family: var(--home-font, system-ui);
+  scroll-margin-top: 1.5rem;
+}
+
+.panel[data-game="guess-the-movie"] {
+  background: #eee1ff;
+}
+
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 48%);
+  align-items: start;
+  min-height: clamp(3.5rem, 7vw, 4.7rem);
+}
+
+.heading h2 {
+  position: relative;
+  margin: 0;
+  font-family: var(--home-display, "Trebuchet MS", system-ui);
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.illustration {
+  width: 100%;
+  max-width: 13rem;
+  margin-top: -0.6rem;
+  justify-self: end;
+  pointer-events: none;
+}
+
+.illustration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.prompt {
+  flex: 1;
+  min-height: 2.7em;
+  margin: 0.15rem 0 0.65rem;
+  font-size: clamp(1rem, 1.9vw, 1.2rem);
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.choices,
+.form {
+  display: grid;
+  min-width: 0;
+  gap: clamp(0.4rem, 1vw, 0.75rem);
+}
+
+.choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.choices button,
+.check,
+.form input {
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 2px solid var(--puzzle-ink);
+  border-radius: 0.9rem;
+  color: var(--puzzle-ink);
+}
+
+.choices button,
+.check {
+  padding: 0.4rem clamp(0.55rem, 1.4vw, 1rem);
+  box-shadow: 0 2px var(--puzzle-ink);
+  font-family: var(--home-display, "Trebuchet MS", system-ui);
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  font-weight: 900;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.choices button {
+  font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+}
+
+.yes { background: #a3f34d; }
+.no { background: #ff90a6; }
+.check { background: #ffdc53; }
+
+.yes:not(:disabled):hover { background: #91e83d; }
+.no:not(:disabled):hover { background: #ff829c; }
+.check:not(:disabled):hover { background: #ffce3b; }
+
+.choices button:disabled,
+.form button:disabled,
+.actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.form input {
+  width: 100%;
+  padding: 0.45rem 0.72rem;
+  background: #fffdfc;
+  font: inherit;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  box-shadow: inset 0 1px 2px #2a13441c;
+}
+
+.form input::placeholder {
+  color: #62536c;
+  opacity: 1;
+}
+
+.panel :is(button, input, h3, li):focus-visible {
+  outline: 2px solid var(--puzzle-ink);
+  outline-offset: 3px;
+}
+
+.status,
+.hints,
+.result,
+.actions {
+  overflow-wrap: anywhere;
+}
+
+.status {
+  margin: 0.55rem 0 0;
+  font-weight: 700;
+}
+
+.status:empty,
+.actions:empty {
+  margin: 0;
+}
+
+.hints,
+.result {
+  margin: 0.65rem 0 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #2a13442e;
+  border-radius: 0.6rem;
+  background: #fffdf8bb;
+}
+
+.hints {
+  list-style: none;
+}
+
+.hints li + li,
+.result p + p,
+.result blockquote + p {
+  margin-top: 0.45rem;
+}
+
+.result h3 {
+  margin: 0 0 0.2rem;
+  font-family: var(--home-display, "Trebuchet MS", system-ui);
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+.result p,
+.result blockquote {
+  margin: 0;
+}
+
+.resultStatus {
+  font-weight: 750;
+}
+
+.result blockquote {
+  margin-block: 0.45rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 2px solid var(--puzzle-ink);
+}
+
+.result q {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  margin-top: 0.65rem;
+}
+
+.actions button:not(.check) {
+  min-height: 2.75rem;
+  color: var(--puzzle-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 43rem) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    min-height: 0;
+  }
+
+  .prompt {
+    min-height: 0;
+  }
+}

@@ -1,7 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 import { STATISTICS_SQL, type GameStatistics } from "./statistics";
-import type { AnswerConfig, PlayResult, PrivateRound, Source } from "./types";
+import type { AnswerConfig, PlayResult, PrivateRound, Source, SpellingProgress } from "./types";
 
 type SqlValue = string | number | null;
 
@@ -27,6 +27,8 @@ type RoundRow = {
   version: number;
   hint_count: number;
   result_json: string | null;
+  first_boolean_guess: number | null;
+  spelling_progress_json: string | null;
   session_id: string | null;
   created_at: number;
   question_id: string;
@@ -46,16 +48,30 @@ type SelectionOptions = {
   topic?: string;
   difficulty?: string;
   prefetch?: boolean;
+  dailySeed?: number;
 };
+
+const availableQuestions = `
+  FROM questions AS q
+  JOIN question_revisions AS v
+    ON v.question_id = q.id AND v.revision = q.published_revision
+  WHERE q.game_slug = ? AND q.status = 'published'
+    AND q.published_revision IS NOT NULL AND v.invalidated_at IS NULL
+    AND (q.available_at IS NULL OR q.available_at <= ?)
+    AND (? IS NULL OR q.topic_slug = ?) AND (? IS NULL OR q.difficulty = ?)
+`;
 
 type RoundUpdate = {
   sessionId: string;
   hintCount?: number;
   result?: PlayResult;
+  firstBooleanGuess?: boolean;
+  spellingProgress?: SpellingProgress;
 };
 
 const selectRound = `
   SELECT r.id, r.version, r.hint_count, r.result_json, r.session_id, r.created_at,
+         r.first_boolean_guess, r.spelling_progress_json,
          r.question_id, q.game_slug, v.revision, v.prompt, v.hints_json,
          v.answer_config_json, v.explanation, v.sources_json
   FROM game_rounds AS r
@@ -74,6 +90,10 @@ function unpackRound(row: RoundRow): PrivateRound {
     sessionId: row.session_id,
     createdAt: row.created_at,
     result: row.result_json === null ? null : (JSON.parse(row.result_json) as PlayResult),
+    ...(row.first_boolean_guess === null ? {} : { firstBooleanGuess: row.first_boolean_guess === 1 }),
+    ...(row.spelling_progress_json === null ? {} : {
+      spellingProgress: JSON.parse(row.spelling_progress_json) as SpellingProgress,
+    }),
     question: {
       questionId: row.question_id,
       gameSlug: row.game_slug,
@@ -90,6 +110,13 @@ function unpackRound(row: RoundRow): PrivateRound {
 export class QuestionStore {
   constructor(private readonly db: PlayDatabase) {}
 
+  async countAvailable(gameSlug: string, { topic, difficulty }: Pick<SelectionOptions, "topic" | "difficulty">) {
+    const row = await this.db.prepare(`SELECT COUNT(*) AS count ${availableQuestions}`)
+      .bind(gameSlug, Date.now(), topic ?? null, topic ?? null, difficulty ?? null, difficulty ?? null)
+      .first<{ count: number }>();
+    return row?.count ?? 0;
+  }
+
   async startRound(
     gameSlug: string,
     {
@@ -98,6 +125,7 @@ export class QuestionStore {
       topic,
       difficulty,
       prefetch = false,
+      dailySeed,
     }: SelectionOptions = {},
   ): Promise<PrivateRound | null> {
     const roundId = crypto.randomUUID();
@@ -109,18 +137,14 @@ export class QuestionStore {
           id, question_id, question_revision, session_id, created_at, activated_at
         )
         SELECT ?, q.id, v.revision, ?, ?, ?
-        FROM questions AS q
-        JOIN question_revisions AS v
-          ON v.question_id = q.id AND v.revision = q.published_revision
-        WHERE q.game_slug = ? AND q.status = 'published'
-          AND q.published_revision IS NOT NULL AND v.invalidated_at IS NULL
-          AND (q.available_at IS NULL OR q.available_at <= ?)
-          AND (? IS NULL OR q.topic_slug = ?) AND (? IS NULL OR q.difficulty = ?)
+        ${availableQuestions}
         ORDER BY CASE
           WHEN q.id = ? THEN 2
           WHEN q.id IN (SELECT value FROM json_each(?)) THEN 1
           ELSE 0
-        END, random()
+        END,
+        CASE WHEN ? IS NULL THEN random()
+          ELSE ((q.rowid * ?) + ?) % 2147483647 END
         LIMIT 1
       `)
       .bind(
@@ -136,6 +160,9 @@ export class QuestionStore {
         difficulty ?? null,
         recentQuestionIds[0] ?? null,
         JSON.stringify(recentQuestionIds),
+        dailySeed ?? null,
+        dailySeed ?? null,
+        dailySeed ? dailySeed % 65521 * 32743 : null,
       );
 
     const [, selected] = await this.db.batch<RoundRow>([insert, select]);
@@ -156,6 +183,10 @@ export class QuestionStore {
             session_id = COALESCE(session_id, ?),
             activated_at = COALESCE(activated_at, ?),
             hint_count = CASE WHEN result_json IS NOT NULL THEN hint_count ELSE MAX(hint_count, ?) END,
+            first_boolean_guess = CASE WHEN result_json IS NULL THEN COALESCE(first_boolean_guess, ?)
+                                       ELSE first_boolean_guess END,
+            spelling_progress_json = CASE WHEN result_json IS NULL THEN COALESCE(?, spelling_progress_json)
+                                           ELSE spelling_progress_json END,
             result_json = COALESCE(result_json, ?),
             settled_at = COALESCE(settled_at, ?)
         WHERE id = ? AND version = ? AND (session_id IS NULL OR session_id = ?)
@@ -169,6 +200,8 @@ export class QuestionStore {
         update.sessionId,
         now,
         update.hintCount ?? round.hintCount,
+        update.firstBooleanGuess === undefined ? null : Number(update.firstBooleanGuess),
+        update.spellingProgress ? JSON.stringify(update.spellingProgress) : null,
         update.result ? JSON.stringify(update.result) : null,
         update.result ? now : null,
         round.id,

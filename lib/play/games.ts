@@ -14,8 +14,8 @@ export const playGames = [
     slug: "guess-the-book",
     name: "Guess the Book",
     answerType: "title",
-    title: "Guess the Book From Clues",
-    description: "Identify a book from a written story clue. Make another guess, ask for a hint, or read the answer and explanation.",
+    title: "Guess The Book: Play the Daily Trivia Game",
+    description: "Play Guess the Book, a free online book trivia game. Read a story clue, guess the title, and use hints or reveal the answer to see how the clues fit.",
     rule: "Look for the characters' choices and details that set their story apart. Guess the title or select Reveal answer to skip the question and continue to the next book.",
   },
   {
@@ -47,8 +47,8 @@ export const playGames = [
     name: "Yes or No?",
     answerType: "boolean",
     title: "Yes or No? Logic Puzzles",
-    description: "Read the setup and decide whether the conclusion must follow. See the reasoning after your first choice, then try another puzzle.",
-    rule: "Choose Yes when the conclusion must follow. Choose No when a counterexample fits all the conditions. Your first choice shows the explanation and opens the next puzzle.",
+    description: "Read the setup and decide whether the conclusion must follow. Choose a lily pad, check your reasoning, and tackle the next logic puzzle.",
+    rule: "Choose Yes when the conclusion must follow. Choose No when a counterexample fits all the conditions. You can retry a wrong first guess before reading the explanation.",
   },
 ] as const satisfies readonly PlayGame[];
 

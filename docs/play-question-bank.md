@@ -39,9 +39,17 @@ For title and number questions, add two or three reviewed alternatives in the op
 { "type": "number", "target": 12, "unit": "mm", "min": 10, "max": 14, "distractors": [6, 20, 25] }
 ```
 
-Preflight requires distinct distractors and runs each through the same grader players use. Review whether the clue rules out every alternative. An accepted alias, a title close enough to pass, or an estimate with less than 20% error fails distractor preflight. The game displays authored numeric options with their unit. Yes/No always offers its two choices.
+Preflight requires distinct distractors and runs each through the same grader players use. Review whether the clue rules out every alternative. An accepted alias, a title close enough to pass, or an estimate inside the question's tolerance fails distractor preflight. The game displays authored numeric options with their unit. Yes/No always offers its two choices.
 
 Add options to an existing question with `revise`, then publish its reviewed revision. Earlier revisions keep their existing controls. Title and number questions without reviewed options continue to use typed answers.
+
+Guess the Word revisions can include `spelling` on a title answer, for example `{"decoys":["j","x","z"]}`. Use one to eight single-letter decoys and a canonical word of up to 24 English letters. The server mixes the tiles and checks each placement. Review the spelling board alongside the typed answer.
+
+Guess the Size supports a reviewed `slider` such as `{"min":0,"max":30,"step":1}` on a number answer. Use the question's unit and include the reference in the slider span. Verify that at least one selectable estimate passes.
+
+A number answer can also set `tolerancePercent` to a percentage greater than zero and at most 100. An estimate passes when its absolute error relative to the reference is strictly less than that percentage. Omitting it preserves the 20% default. A zero reference accepts zero. The configured tolerance is shown after a successful estimate.
+
+For a successful Guess the Book answer, a title revision can include `"resultArt":"rabbit-watch"`. Guess the Plant can use `"sunflower"`, `"tulip"`, or `"fern"`. Choose approved art only when it matches the answer. This artwork is part of the result shown after a successful guess.
 
 ## Import and review
 

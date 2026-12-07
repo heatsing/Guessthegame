@@ -8,6 +8,7 @@ export type RoundState = {
   result: PlayResult | null;
   lastAccuracy: number | null;
   lastAccuracyMessage?: string;
+  rejectedChoiceIds: string[];
   recentQuestionIds: string[];
   questionNumber: number;
   expired: boolean;
@@ -24,6 +25,7 @@ export const newRoundState = (
   hintsExhausted: false,
   result: null,
   lastAccuracy: null,
+  rejectedChoiceIds: [],
   recentQuestionIds: round
     ? [round.questionId, ...history.filter((id) => id !== round.questionId)].slice(0, 200)
     : history,
@@ -41,7 +43,7 @@ export function readRoundSession(key: string): { id: string; state: RoundState }
       Array.isArray(saved.state.hints) &&
       Array.isArray(saved.state.recentQuestionIds)
     ) {
-      return { id: saved.id, state: { lastAccuracy: null, ...saved.state } };
+      return { id: saved.id, state: { lastAccuracy: null, rejectedChoiceIds: [], ...saved.state } };
     }
   } catch {
     // A blocked or damaged browser store still allows a fresh round.

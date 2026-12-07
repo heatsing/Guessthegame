@@ -1,0 +1,76 @@
+.page {
+  --color-ink: #30213e;
+  --color-paper: #faf6e9;
+  --color-surface: #fffdf8;
+  min-height: 100vh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.header nav,
+.main {
+  width: min(100% - 40px, 820px);
+  margin-inline: auto;
+}
+
+.header nav {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 780;
+}
+
+.header nav > a:last-child,
+.rules a {
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
+.header nav > a:last-child:hover {
+  text-decoration: underline;
+}
+
+.main {
+  padding: 8px 0 56px;
+}
+
+.rules {
+  padding: 28px 0 0;
+  max-width: 66ch;
+  color: #51445a;
+  line-height: 1.6;
+}
+
+.rules h2 {
+  font-size: 1.25rem;
+  font-weight: 750;
+  color: var(--color-ink);
+}
+
+.rules ol {
+  margin: 10px 0 14px;
+  padding-inline-start: 1.35rem;
+  list-style: decimal;
+}
+
+.rules li + li {
+  margin-top: 5px;
+}
+
+@media (max-width: 450px) {
+  .header nav, .main {
+    width: calc(100% - 32px);
+  }
+
+  .header nav {
+    min-height: 64px;
+  }
+}

@@ -1,0 +1,403 @@
+.gameArt {
+  --card-art-state: paused;
+
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.gameArt[data-in-view="true"] {
+  --card-art-state: running;
+}
+
+.gameArt > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.movieCreature {
+  position: absolute;
+  top: -7%;
+  left: 16%;
+  width: 53%;
+}
+
+.movieCreature :global([data-munch-cookie]) {
+  display: none;
+}
+
+.colorCreature {
+  max-width: 76%;
+  margin-inline: auto;
+}
+
+.twinkles,
+.balloon,
+.rabbit {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.clapper {
+  transform-origin: 261px 93px;
+}
+
+.movieCookie {
+  transform-origin: 226px 30px;
+}
+
+.bookPage {
+  transform-origin: 238px 27px;
+}
+
+.bookFlip {
+  transform-origin: 157px 93px;
+}
+
+.rabbitEars {
+  transform-origin: 150px 45px;
+}
+
+.popBurst {
+  transform-origin: 0 0;
+}
+
+.sprout {
+  transform-origin: 137px 78px;
+}
+
+.bloom {
+  transform-origin: 138px 22px;
+}
+
+.homeCan {
+  transform-origin: 257px 48px;
+}
+
+.giraffeHead {
+  transform-origin: 131px 61px;
+}
+
+.giraffeNeck {
+  transform-origin: 130px 86px;
+}
+
+.gauge {
+  opacity: .72;
+  transform: scaleY(.28);
+  transform-origin: 246px 117px;
+}
+
+.frogLeap {
+  transform-origin: 164px 98px;
+}
+
+.frogSplash {
+  transform-origin: 237px 111px;
+}
+
+.bookFlip,
+.popBurst,
+.bloom,
+.waterArc,
+.frogSplash {
+  opacity: 0;
+}
+
+.balloonLabel {
+  font-family: var(--font-home-lilita, var(--font-home-fredoka, sans-serif));
+  font-size: 28px;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .movieCreature {
+    animation: mascot-bob 3.4s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .twinkles {
+    animation: sparkle 3.2s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .clapper {
+    animation: clapper-nod 4.1s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .movieCookie {
+    animation: cookie-float 2.9s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .rabbit {
+    animation: rabbit-rise 3.8s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .bookPage {
+    animation: page-float 4.2s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .balloon {
+    animation: balloon-float 3.1s ease-in-out calc(var(--game-art-delay) + var(--balloon-delay)) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .sprout {
+    animation: sprout-sway 3.7s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .homeCan {
+    animation: can-tip 4.2s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .homeDrops {
+    animation: drops-fall 2.6s ease-in var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .giraffeHead,
+  .measureMark {
+    animation: measure 3.5s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .frogLeap {
+    animation: frog-hover 3.65s ease-in-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .pondRipples {
+    animation: ripple 3.65s ease-out var(--game-art-delay) infinite both;
+    animation-play-state: var(--card-art-state);
+  }
+
+  .gameArt[data-home-game-art][data-in-view="false"] [data-munch-reaction] * {
+    animation-play-state: paused;
+  }
+
+  .gameArt[data-performing="true"] {
+    .movieCookie { animation: feed-arc var(--action-duration) linear both; }
+    .clapper { animation: clapper-snap var(--action-duration) ease both; }
+    .rabbit { animation: rabbit-peek var(--action-duration) ease both; }
+    .rabbitEars { animation: ear-wiggle var(--action-duration) ease both; }
+    .bookPage { animation: page-sail var(--action-duration) ease both; }
+    .bookFlip { animation: page-turn var(--action-duration) ease both; }
+    .balloon { animation: balloon-pop 990ms ease var(--pop-delay) both; }
+    .popBurst { animation: pop-burst 990ms ease var(--pop-delay) both; }
+    .homeCan { animation: pour var(--action-duration) ease both; }
+    .homeDrops { animation: water-drops var(--action-duration) linear both; }
+    .waterArc { animation: watering var(--action-duration) linear both; }
+    .sprout { animation: sprout-grow var(--action-duration) ease both; }
+    .bloom { animation: bloom var(--action-duration) ease both; }
+    .giraffeNeck { animation: stretch-neck var(--action-duration) ease both; }
+    .giraffeHead,
+    .measureMark { animation: stretch-up var(--action-duration) ease both; }
+    .gauge { animation: gauge-rise var(--action-duration) ease both; }
+    .frogLeap { animation: frog-hop var(--action-duration) linear both; }
+    .frogSplash { animation: frog-splash var(--action-duration) ease both; }
+  }
+}
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.87; transform: scale(1); }
+  47% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes clapper-nod {
+  0%, 79%, 100% { transform: rotate(-13deg); }
+  67% { transform: rotate(-6deg) translateY(-2px); }
+}
+
+@keyframes cookie-float {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: translate(2px, -4px) rotate(7deg); }
+}
+
+@keyframes rabbit-rise {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-2px); }
+}
+
+@keyframes page-float {
+  0%, 100% { transform: rotate(6deg); }
+  51% { transform: translate(2px, -4px) rotate(-8deg); }
+}
+
+@keyframes balloon-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2.5deg); }
+}
+
+@keyframes sprout-sway {
+  0%, 100% { transform: rotate(0); }
+  55% { transform: rotate(3.8deg); }
+}
+
+@keyframes can-tip {
+  0%, 100% { transform: rotate(-7deg); }
+  46%, 57% { transform: rotate(-15deg); }
+}
+
+@keyframes drops-fall {
+  0%, 100% { opacity: 0.75; transform: translateY(-2px); }
+  55% { opacity: 1; transform: translate(-1px, 5px); }
+}
+
+@keyframes measure {
+  0%, 100% { transform: translateY(0); }
+  48% { transform: translateY(-2.4px); }
+}
+
+@keyframes frog-hover {
+  0%, 70%, 100% { transform: translateY(0) rotate(-1deg); }
+  32% { transform: translateY(-5px) rotate(3.5deg); }
+}
+
+@keyframes ripple {
+  0%, 100% { opacity: 0.55; }
+  43% { opacity: 1; }
+}
+
+@keyframes feed-arc {
+  0% { transform: rotate(-5deg); }
+  9% { transform: translate(-19px, -14px) rotate(-27deg) scale(.94); }
+  17% { transform: translate(-44px, -7px) rotate(-52deg) scale(.8); }
+  25% { opacity: 1; transform: translate(-68px, 12px) rotate(-86deg) scale(.56); }
+  31% { opacity: 0; transform: translate(-86px, 44px) rotate(-118deg) scale(.14); }
+  32%, 77% { opacity: 0; transform: translate(0, 12px) rotate(-5deg) scale(.75); }
+  100% { opacity: 1; transform: rotate(-5deg); }
+}
+
+@keyframes clapper-snap {
+  0%, 83%, 100% { transform: rotate(-13deg); }
+  27% { transform: rotate(-18deg); }
+  37% { transform: rotate(2deg) translateY(1px); }
+  47% { transform: rotate(-16deg); }
+  55% { transform: rotate(-10deg); }
+}
+
+@keyframes rabbit-peek {
+  0%, 100% { transform: translateY(0); }
+  14%, 27% { transform: translateY(14px) scale(.97); }
+  43%, 72% { transform: translateY(-5px) scale(1.02); }
+  84% { transform: translateY(2px); }
+}
+
+@keyframes ear-wiggle {
+  0%, 30%, 84%, 100% { transform: rotate(0); }
+  40%, 61% { transform: skewX(8deg) rotate(-7deg); }
+  50%, 72% { transform: skewX(-7deg) rotate(7deg); }
+}
+
+@keyframes page-sail {
+  0%, 100% { transform: rotate(6deg); }
+  38% { transform: translate(-26px, -7px) rotate(-24deg); }
+  66% { transform: translate(12px, -8px) rotate(20deg); }
+}
+
+@keyframes page-turn {
+  0%, 11% { opacity: 0; transform: scaleX(1); }
+  16% { opacity: 1; }
+  40% { opacity: 1; transform: scaleX(.14) skewY(55deg) translateY(-9px); }
+  66% { opacity: 1; transform: scaleX(-1) skewY(-5deg); }
+  76%, 100% { opacity: 0; transform: scaleX(-1); }
+}
+
+@keyframes balloon-pop {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  28% { opacity: 1; transform: translateY(-3px) scale(1.16); }
+  36%, 53% { opacity: 0; transform: translateY(-3px) scale(.16); }
+  54% { opacity: 0; transform: translateY(15px) scale(.2); }
+  71% { opacity: 1; transform: translateY(1px) scale(1.06); }
+  85% { transform: translateY(-2px) scale(.97); }
+}
+
+@keyframes pop-burst {
+  0%, 28% { opacity: 0; transform: scale(.6); }
+  41% { opacity: 1; }
+  61%, 100% { opacity: 0; transform: scale(1.32); }
+}
+
+@keyframes pour {
+  0%, 100% { transform: rotate(-7deg); }
+  23%, 47% { transform: translate(-7px, -2px) rotate(-30deg); }
+  65% { transform: translate(0, -2px) rotate(2deg); }
+}
+
+@keyframes water-drops {
+  0%, 15%, 62%, 100% { opacity: 0; }
+  29%, 46% { opacity: 1; transform: translate(-2px, 4px); }
+  58% { opacity: .3; transform: translate(-8px, 9px); }
+}
+
+@keyframes watering {
+  0%, 15%, 60%, 100% { opacity: 0; stroke-dashoffset: 20; }
+  22%, 46% { opacity: 1; }
+  58% { opacity: .25; stroke-dashoffset: -18; }
+}
+
+@keyframes sprout-grow {
+  0%, 31%, 100% { transform: scale(1); }
+  42% { transform: scale(.94, .88) rotate(-4deg); }
+  63% { transform: scale(1.09, 1.15) rotate(3deg); }
+  75% { transform: scale(1.06, 1.11); }
+}
+
+@keyframes bloom {
+  0%, 46% { opacity: 0; transform: scale(.14); }
+  67% { opacity: 1; transform: translateY(-7px) scale(1.18) rotate(10deg); }
+  80% { opacity: 1; transform: translateY(-5px) scale(1); }
+  100% { opacity: 0; transform: scale(.1); }
+}
+
+@keyframes stretch-neck {
+  0%, 100% { transform: scaleY(1); }
+  16% { transform: scaleY(.82); }
+  45% { transform: scaleY(1.36); }
+  58%, 73% { transform: scaleY(1.32); }
+}
+
+@keyframes stretch-up {
+  0%, 100% { transform: translateY(0); }
+  16% { transform: translateY(5px); }
+  45% { transform: translateY(-11px); }
+  58%, 73% { transform: translateY(-10px); }
+}
+
+@keyframes gauge-rise {
+  0%, 100% { transform: scaleY(.28); }
+  16% { transform: scaleY(.2); }
+  45% { transform: scaleY(.98); }
+  58%, 73% { transform: scaleY(.88); }
+}
+
+@keyframes frog-hop {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  11% { transform: translate(-47px, -8px) scale(.88) rotate(-9deg); }
+  19%, 27% { transform: translate(-77px, 3px) scale(.84, .77); }
+  36% { transform: translate(-54px, -15px) scale(.87, .90) rotate(-10deg); }
+  46% { transform: translate(-9px, -22px) scale(.84, .83) rotate(-3deg); }
+  55% { transform: translate(39px, -13px) scale(.86, .84) rotate(7deg); }
+  63% { transform: translate(73px, 5px) scale(.88, .73); }
+  71%, 78% { transform: translate(73px, 1px) scale(.83); }
+  89% { transform: translate(36px, -17px) scale(.88, .9) rotate(-7deg); }
+}
+
+@keyframes frog-splash {
+  0%, 60% { opacity: 0; transform: scale(.5); }
+  68% { opacity: 1; transform: translateY(-3px) scale(1.05); }
+  84%, 100% { opacity: 0; transform: translateY(3px) scale(1.23); }
+}

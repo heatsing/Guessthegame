@@ -21,10 +21,10 @@ export type GameGuideContent = {
 export const gameGuides = {
   "guess-the-movie": {
     heading: "Guess a movie from its plot",
-    introduction: "Read a clue about a film’s plot, a character’s goal, or a scene that sets the story apart. Type the title that fits the details to see its accuracy. A score above 80% unlocks the next clue. If you get stuck, try another guess or ask for a hint.",
+    introduction: "Read a clue about a film’s plot, a character’s goal, or a scene that sets the story apart. Feed Munch a title cookie when choices are available, or type the title to see its accuracy. A score above 80% unlocks the next clue.",
     steps: [
       "Read the clue and pick out a detail that narrows the possible titles.",
-      "Enter the film title and select Submit guess to see how closely it matches.",
+      "Tap a title cookie or drag it to Munch. You can also type a film title and submit it.",
       "Edit your title or use an available hint. Choose Reveal answer to skip the clue and continue, or score above 80% to solve it.",
     ],
     example: {
@@ -59,7 +59,7 @@ export const gameGuides = {
     introduction: "Identify a book from what happens in its story. A clue might describe an unlikely friendship, a decision that changes the plot, or a place a character keeps returning to. Submit the title you think fits. A score above 80% reveals the explanation and unlocks the next clue.",
     steps: [
       "Read the clue and note who does what and why.",
-      "Type the book title and select Submit guess to see its accuracy.",
+      "Pick an available title to turn the page, or type a book title and submit it.",
       "Score above 80% to finish the clue, or select Reveal answer to skip it. Choose Next book to continue.",
     ],
     example: {
@@ -91,11 +91,11 @@ export const gameGuides = {
   },
   "guess-the-word": {
     heading: "Guess an English word from its definition",
-    introduction: "Read a short definition and use the part of speech and sentence to find the word that fits. Submit your guess to see its spelling accuracy. A score above 80% unlocks the explanation and the next clue. You can edit your guess or use an available hint along the way.",
+    introduction: "Use the definition, part of speech, and sentence to find the word that fits. Pop the letter balloons in order when they’re available, or type the word to see your spelling accuracy. Solve the word to read the explanation and get the next clue.",
     steps: [
       "Read the definition and sentence. Check the part of speech and any requested spelling or word form.",
-      "Enter one English word and select Submit guess to see its accuracy from 0% to 100%.",
-      "Score above 80% to unlock Next Question. At 80% or below, edit your guess or use an available hint.",
+      "Choose each letter in order or type the whole word. You can use your keyboard for either mode.",
+      "A wrong balloon leaves correct letters in place. Finish the word or score above 80% with a typed guess to continue.",
     ],
     example: {
       prompt: "Noun. An old writing surface reused after its first text was rubbed away. The scholar noticed fragments of earlier writing beneath the newer text on the ____. What is the word?",
@@ -112,7 +112,7 @@ export const gameGuides = {
     questions: [
       {
         question: "How is my word guess scored?",
-        answer: "The exact spelling and listed alternatives score 100%. Other guesses are scored by the spelling changes needed to reach the answer. You need a score above 80% to advance.",
+        answer: "The exact spelling and listed alternatives can earn 100%. Typed guesses are scored by how closely their spelling matches. A balloon round with a mistake counts as a completion with help and earns no star.",
       },
       {
         question: "Which spelling or word form should I use?",
@@ -129,7 +129,7 @@ export const gameGuides = {
     introduction: "Read a short description and use details such as leaf shape, growth habit, and habitat to narrow your guess. The clue tells you whether to enter a common name, a genus, or a scientific species name. Submit your answer to see how closely the spelling matches.",
     steps: [
       "Read the whole clue and check the requested name format.",
-      "Type the plant name and select Submit guess to see its accuracy from 0% to 100%.",
+      "Pick an available seed or type the plant name and select Submit guess.",
       "Score above 80% to unlock Next Question. At 80% or below, edit your guess or use an available hint.",
     ],
     example: {
@@ -161,11 +161,11 @@ export const gameGuides = {
   },
   "guess-the-size": {
     heading: "Estimate measurements from written clues",
-    introduction: "Work out a size using the measurements and assumptions in a short clue. You might scale up a model, add the widths of repeated parts, or convert units. Every valid estimate shows its accuracy. Score above 80% to see the reference value and calculation.",
+    introduction: "Work out a measurement from the numbers and assumptions in the clue. When a slider is available, move it to set your estimate. You can also type a number in the unit shown. An estimate that passes reveals the reference value and calculation.",
     steps: [
       "Read the clue and note the unit beside the answer field.",
       "Work out an estimate in that unit. Use Show hint before answering if a hint is available.",
-      "Select Submit guess and check your accuracy. Adjust your estimate if it scores 80% or less.",
+      "Submit the estimate. If it is too high or too low, adjust it and try again.",
     ],
     example: {
       prompt: "A model bridge is built at 1∶25 scale. One span measures 18 cm on the model. How long is the full-size span in meters?",
@@ -191,7 +191,7 @@ export const gameGuides = {
       },
       {
         question: "How close does my estimate need to be?",
-        answer: sizeRule,
+        answer: `${sizeRule} Some questions use a tolerance set for that measurement. The result shows the rule for that question.`,
       },
       {
         question: "What happens if my accuracy is too low?",
@@ -201,11 +201,11 @@ export const gameGuides = {
   },
   "yes-or-no": {
     heading: "Decide what follows from the clues",
-    introduction: "Each logic puzzle gives you a set of conditions and a conclusion to test. Decide whether the conclusion holds in every situation that fits the clues. A single valid counterexample is enough for No. After your first choice, you can read the reasoning and move on.",
+    introduction: "Each logic puzzle gives you conditions and a conclusion to test. A single counterexample is enough for No. Choose a lily pad for the frog, then read the reasoning after solving the puzzle.",
     steps: [
       "Read the whole setup, paying attention to words such as every, only, and exactly.",
       "Test whether a different outcome could still fit all the conditions. Take a hint first if one is available.",
-      "Choose Yes or No once. Read the reasoning or counterexample, then select Next puzzle.",
+      "Choose Yes or No. If the lily pad sinks, reconsider the clues and try again. After solving, read the reasoning and select Next puzzle.",
     ],
     example: {
       prompt: "Three lamps sit in a row. Exactly one is lit. The middle lamp is dark. If the left lamp is lit, the middle lamp is lit. Must the right lamp be lit?",
@@ -226,7 +226,7 @@ export const gameGuides = {
       },
       {
         question: "Can I change my choice?",
-        answer: "Your first choice is final. You get the explanation and can move to the next puzzle after either answer.",
+        answer: "Yes. The game records your first choice once. If you get it right on the retry, it counts as a completion with help.",
       },
       {
         question: "Can I see a hint first?",

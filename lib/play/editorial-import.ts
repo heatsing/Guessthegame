@@ -4,7 +4,10 @@ import { guessingGames } from "../guessing-games";
 import { distractorIssue } from "./choices";
 import { findPlayGame } from "./games";
 import { normalizeTitle } from "./grading";
-import type { AnswerConfig, Source } from "./types";
+import { approvedResultArt } from "./result";
+import { sliderIssue } from "./slider";
+import { spellingIssue } from "./spelling";
+import { RESULT_ARTS, type AnswerConfig, type Source } from "./types";
 
 const columns = [
   "game_slug",
@@ -34,6 +37,8 @@ const answerSchema = z.discriminatedUnion("type", [
     answer: title,
     aliases: z.array(title).max(24),
     distractors: z.array(title).optional(),
+    spelling: z.object({ decoys: z.array(z.string().trim()) }).strict().optional(),
+    resultArt: z.enum(RESULT_ARTS).optional(),
   }).strict(),
   z.object({
     type: z.literal("number"),
@@ -42,6 +47,8 @@ const answerSchema = z.discriminatedUnion("type", [
     min: measurement,
     max: measurement,
     distractors: z.array(measurement).optional(),
+    slider: z.object({ min: measurement, max: measurement, step: z.number().finite().positive() }).strict().optional(),
+    tolerancePercent: z.number().finite().positive().max(100).optional(),
   }).strict(),
   z.object({ type: z.literal("boolean"), answer: z.boolean() }).strict(),
 ]);
@@ -191,13 +198,15 @@ export function preflightQuestions(raw: string) {
     } else {
       const config = answer.data;
       if (answerType && config.type !== answerType) issue(`answer type must be ${answerType}.`);
-      const choices = distractorIssue({
+      const question = {
         gameSlug,
         answerConfig: config,
         explanation,
         sources: sources.success ? sources.data : [],
-      });
-      if (choices) issue(choices);
+      };
+      for (const problem of [distractorIssue(question), spellingIssue(question), sliderIssue(question)]) {
+        if (problem) issue(problem);
+      }
       if (config.type === "number") {
         if (config.min > config.max) issue("numeric range is reversed.");
         if (config.target < config.min || config.target > config.max) {
@@ -205,6 +214,9 @@ export function preflightQuestions(raw: string) {
         }
       }
       if (config.type === "title") {
+        if (config.resultArt !== undefined && !approvedResultArt(question)) {
+          issue("resultArt must be approved for this game.");
+        }
         const canonical = normalizeTitle(config.answer);
         const names = [config.answer, ...config.aliases].map(normalizeTitle);
         if (new Set(names).size !== names.length) issue("aliases repeat a normalized title.");

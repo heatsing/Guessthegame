@@ -71,4 +71,38 @@ for (const error of choiceErrors.errors.slice(2, 5)) assert.match(error, /receiv
 assert.match(choiceErrors.errors[5], /must be distinct/);
 assert.match(choiceErrors.errors[7], /two or three distractors/);
 
+const reviewedInteractions = preflightQuestions(csv(
+  row("guess-the-word", "spelling-board", { type: "title", answer: "letter", aliases: [], spelling: { decoys: ["j", "z"] } }),
+  row("guess-the-size", "size-slider", { ...sizeChoices, slider: { min: 0, max: 30, step: 1 }, tolerancePercent: 15 }),
+  row("guess-the-book", "approved-book-art", { ...bookAnswer, resultArt: "rabbit-watch" }),
+  row("guess-the-plant", "approved-plant-art", { type: "title", answer: "fern", aliases: [], resultArt: "fern" }),
+));
+assert.deepEqual(reviewedInteractions.errors, []);
+assert.equal(reviewedInteractions.questions.length, 4);
+
+const interactionErrors = preflightQuestions(csv(
+  row("guess-the-word", "word-with-space", { type: "title", answer: "ice cream", aliases: [], spelling: { decoys: ["z"] } }),
+  row("guess-the-word", "invalid-decoy", { type: "title", answer: "letter", aliases: [], spelling: { decoys: ["xy"] } }),
+  row("guess-the-book", "wrong-game-spelling", { ...bookAnswer, spelling: { decoys: ["z"] } }),
+  row("guess-the-size", "slider-no-reference", { ...sizeChoices, slider: { min: 20, max: 30, step: 1 } }),
+  row("guess-the-size", "slider-no-passing-step", { ...sizeChoices, slider: { min: 0, max: 30, step: 30 } }),
+  row("guess-the-book", "wrong-game-art", { ...bookAnswer, resultArt: "fern" }),
+));
+assert.equal(interactionErrors.questions.length, 0);
+assert.match(interactionErrors.errors[0], /word of up to 24 English letters/);
+assert.match(interactionErrors.errors[1], /single-letter decoys/);
+assert.match(interactionErrors.errors[2], /only available for Guess the Word/);
+assert.match(interactionErrors.errors[3], /span the reference value/);
+assert.match(interactionErrors.errors[4], /offer a value that passes/);
+assert.match(interactionErrors.errors[5], /must be approved for this game/);
+
+const toleranceErrors = preflightQuestions(csv(
+  row("guess-the-size", "zero-tolerance", { ...sizeChoices, tolerancePercent: 0 }),
+  row("guess-the-size", "oversized-tolerance", { ...sizeChoices, tolerancePercent: 101 }),
+  row("guess-the-size", "distractor-now-passes", { ...sizeChoices, tolerancePercent: 30 }),
+));
+assert.equal(toleranceErrors.questions.length, 0);
+assert.equal(toleranceErrors.errors.length, 3);
+assert.match(toleranceErrors.errors[2], /receive a retry/);
+
 console.log("question CSV preflight tests passed");

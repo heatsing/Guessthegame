@@ -90,7 +90,7 @@ export function MunchMonster({ reaction, eventId = 0, className }: {
     };
 
     const updateGaze = (event: PointerEvent) => {
-      if (reducedMotion.matches || event.pointerType === "touch") return;
+      if (reducedMotion.matches || event.pointerType === "touch" || element.closest('[data-in-view="false"]')) return;
       x = event.clientX;
       y = event.clientY;
       if (frame) return;

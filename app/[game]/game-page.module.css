@@ -22,7 +22,57 @@
 
 .header {
   border-bottom: 1px solid var(--game-line);
-  background: #f6eeff;
+  background: color-mix(in srgb, var(--game-paper) 62%, white);
+}
+
+.page[data-game-theme="guess-the-book"] {
+  --game-paper: #fff1f3;
+  --game-tint: #ffe3e7;
+  --game-accent: #972f51;
+  --game-accent-hover: #76223d;
+  --game-ring: #a32953;
+  --game-line: #eac1cb;
+  --game-control-line: #ac7081;
+}
+
+.page[data-game-theme="guess-the-word"] {
+  --game-paper: #eff9ff;
+  --game-tint: #ddf1ff;
+  --game-accent: #215b8a;
+  --game-accent-hover: #174970;
+  --game-ring: #255e91;
+  --game-line: #b6d7ed;
+  --game-control-line: #6b96b3;
+}
+
+.page[data-game-theme="guess-the-plant"] {
+  --game-paper: #f2faef;
+  --game-tint: #dff5df;
+  --game-accent: #246c4f;
+  --game-accent-hover: #19563d;
+  --game-ring: #24644a;
+  --game-line: #bed9bc;
+  --game-control-line: #69977b;
+}
+
+.page[data-game-theme="guess-the-size"] {
+  --game-paper: #fff8e8;
+  --game-tint: #fff0c7;
+  --game-accent: #914216;
+  --game-accent-hover: #743611;
+  --game-ring: #98501c;
+  --game-line: #e9cb92;
+  --game-control-line: #ac8152;
+}
+
+.page[data-game-theme="yes-or-no"] {
+  --game-paper: #eefaf8;
+  --game-tint: #d5f4ef;
+  --game-accent: #276c66;
+  --game-accent-hover: #1e5750;
+  --game-ring: #296c65;
+  --game-line: #b6dcd4;
+  --game-control-line: #63998f;
 }
 
 .header nav {

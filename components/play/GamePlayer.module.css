@@ -30,6 +30,26 @@
   pointer-events: none;
 }
 
+.board:not([data-play-game="guess-the-movie"]) {
+  border: 2px solid var(--play-ink);
+  background: radial-gradient(ellipse at 50% 38%, #ffffff73, transparent 74%), var(--play-tint);
+  box-shadow: 0 0.32rem 0 var(--play-ink);
+}
+
+.board:not([data-play-game="guess-the-movie"])::before {
+  background: none;
+}
+
+.scene[data-in-view="false"] *,
+.scene[data-in-view="false"] *::before,
+.scene[data-in-view="false"] *::after {
+  animation-play-state: paused !important;
+}
+
+.scene[data-restored="true"] * {
+  animation: none !important;
+}
+
 .toolbar,
 .rewards {
   display: flex;
@@ -159,6 +179,100 @@
   width: min(100%, 47rem);
   min-width: 0;
   margin-inline: auto;
+}
+
+.movieScene {
+  position: relative;
+  width: 100%;
+}
+
+.frogScene {
+  position: relative;
+  width: min(100%, 31rem);
+}
+
+.lilyChoices {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lilyChoices > .tile {
+  position: absolute;
+  top: 78%;
+  width: 29%;
+  min-height: 44px;
+  padding: 0.15rem;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.lilyChoices > .tile[data-option="yes"] { left: 24.7%; }
+.lilyChoices > .tile[data-option="no"] { left: 74.3%; }
+
+.lilyChoices > .tile:not(:disabled):hover {
+  filter: brightness(0.94);
+}
+
+.lilyChoices > .tile:not(:disabled):active {
+  transform: translate(-50%, calc(-50% + 2px));
+}
+
+.tile {
+  min-height: 3rem;
+  padding: 0.55rem clamp(0.65rem, 2vw, 1.25rem);
+  border: 2px solid var(--play-ink);
+  border-radius: 0.72rem;
+  background: #fffbee;
+  box-shadow: 0 0.2rem 0 var(--play-ink);
+  color: var(--play-ink);
+  font-family: var(--game-display);
+  font-size: clamp(1rem, 2.8vw, 1.16rem);
+  font-weight: 680;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.choices .tile:not(:disabled):hover,
+.form .tile:not(:disabled):hover {
+  filter: brightness(0.95);
+}
+
+.tile:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--play-ink);
+}
+
+.board[data-play-game="guess-the-book"] .choices .tile {
+  background: #fff4c8;
+  box-shadow: inset 0.3rem 0 #e97e91, 0 0.2rem 0 var(--play-ink);
+}
+
+.board[data-play-game="guess-the-book"] .choices .tile:nth-child(2n) {
+  background: #ebfaef;
+  box-shadow: inset 0.3rem 0 #8bc6ad, 0 0.2rem 0 var(--play-ink);
+}
+
+.board[data-play-game="guess-the-book"] .choices .tile:nth-child(3n) {
+  background: #fcf0ff;
+  box-shadow: inset 0.3rem 0 #bf9ef0, 0 0.2rem 0 var(--play-ink);
+}
+
+.board[data-play-game="guess-the-plant"] .choices .tile,
+.tile[data-option] {
+  border-radius: 999px;
+}
+
+.tile[data-option="yes"] {
+  background: #b7e895;
+}
+
+.tile[data-option="no"] {
+  background: #ffc4bb;
+}
+
+.board[data-play-game="guess-the-size"] .tile {
+  background: #ffd475;
 }
 
 .feedTarget {
@@ -304,7 +418,26 @@
   padding: 0.18rem;
   border: 1px solid var(--play-line);
   border-radius: 0.8rem;
-  background: #f6edff;
+  background: color-mix(in srgb, var(--play-tint) 68%, white);
+}
+
+.question > .modes {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.9rem auto 0.1rem;
+}
+
+.board:not([data-play-game="guess-the-movie"]) .gameTitle {
+  color: var(--play-ink);
+  font-family: var(--game-cartoon);
+  font-size: clamp(1.45rem, 4vw, 2.15rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.board:not([data-play-game="guess-the-movie"]) .prompt {
+  font-size: clamp(1.1rem, 2.6vw, 1.65rem);
 }
 
 .modes button {
@@ -318,7 +451,7 @@
 }
 
 .modes button[aria-pressed="true"] {
-  border-color: #d8bfed;
+  border-color: var(--play-line);
   background: white;
   color: var(--play-accent);
 }
@@ -555,6 +688,18 @@
 
 .primary span {
   margin-inline-start: 0.25rem;
+}
+
+.dailyComplete {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+}
+
+.dailyComplete a {
+  display: inline-flex;
+  align-items: center;
 }
 
 .board button:not(:disabled) {

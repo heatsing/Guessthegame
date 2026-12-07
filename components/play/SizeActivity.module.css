@@ -1,0 +1,150 @@
+.activity {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0 clamp(0.4rem, 2.1vw, 1.1rem) 0.75rem;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 48% 45%, #fff8da 0%, #fff0c4 100%);
+  color: #3e2744;
+}
+
+.scene {
+  display: block;
+  width: min(100%, 25rem);
+  height: auto;
+  overflow: visible;
+}
+
+.head[data-draggable="true"] {
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.tick {
+  fill: #502c3c;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.activity[data-reaction="wrong"] .expression {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wobble 430ms ease-out both;
+}
+
+.activity[data-reaction="correct"] .expression {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: perk 420ms ease-out both;
+}
+
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glimmer 560ms ease-out both;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3.4rem, auto) auto;
+  align-items: center;
+  gap: clamp(0.3rem, 2vw, 0.75rem);
+  width: min(100%, 25rem);
+}
+
+.range {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  accent-color: #a4521e;
+  cursor: pointer;
+}
+
+.range:disabled {
+  cursor: default;
+}
+
+.value {
+  color: #3e2744;
+  font-size: clamp(0.99rem, 4vw, 1.18rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.check {
+  min-height: 44px;
+  padding: 0.35rem clamp(0.55rem, 2.1vw, 0.9rem);
+  border: 2px solid #492839;
+  border-radius: 0.75rem;
+  background: #ffca59;
+  box-shadow: 0 3px #492839;
+  color: #432737;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.check:where(:hover, :focus-visible):not(:disabled) {
+  background: #ffb942;
+}
+
+.check:disabled {
+  background: #ffdf96;
+  box-shadow: none;
+  cursor: default;
+}
+
+.controls :is(input, button):focus-visible {
+  outline: 3px solid #8b400f;
+  outline-offset: 2px;
+}
+
+.tip,
+.feedback {
+  color: #8a461e;
+  font-size: 0.85rem;
+  font-weight: 680;
+  line-height: 1.45;
+  text-align: center;
+}
+
+@keyframes wobble {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  23%, 68% { transform: translateX(-3px) rotate(-7deg); }
+  45% { transform: translateX(3px) rotate(7deg); }
+}
+
+@keyframes perk {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-5px); }
+}
+
+@keyframes glimmer {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+:global([data-in-view="false"]) .activity :is(.expression, .spark) {
+  animation-play-state: paused;
+}
+
+@media (max-width: 28rem) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) minmax(3.4rem, 5rem);
+  }
+
+  .check {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity :is(.expression, .spark) {
+    animation: none !important;
+  }
+}

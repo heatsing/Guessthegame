@@ -7,12 +7,14 @@ import { newRoundState, readRoundSession, saveRoundSession, type RoundState } fr
 import type { MunchFeedback } from "./useMunchRewards";
 
 type Action = "check" | "hint" | "reveal" | "next";
-export type RoundGuess = string | boolean | { choiceId: string };
+export type RoundGuess = string | boolean | { choiceId: string } | { tileId: string; position: number };
+export type RoundFeedbackEvent = MunchFeedback | "assisted" | "letter";
 type Pending = { action: Action; guess?: RoundGuess };
 type ResumeResponse = { round: PublicRound; hints: string[]; hasMore?: boolean; result?: PlayResult };
 type CheckResponse =
   | PlayRetry
-  | { status: "settled"; result: PlayResult };
+  | { status: "spelling"; outcome: "accepted" | "rejected" | "duplicate"; spelling: NonNullable<PublicRound["spelling"]> }
+  | { status: "settled"; result: PlayResult; spelling?: PublicRound["spelling"] };
 type HintResponse = { hint?: string; hintCount: number; hasMore?: boolean; result?: PlayResult };
 type Focus = "question" | "input" | "result" | "hint";
 
@@ -40,14 +42,19 @@ export type GameRoundOptions = {
   gameSlug: string;
   initialRound: PublicRound | null;
   selection?: { topic?: string; difficulty?: string };
+  storageScope?: string;
+  daily?: string;
+  roundLimit?: number;
 };
 
 export function useGameRound(
-  { gameSlug, initialRound, selection }: GameRoundOptions,
-  onFeedback?: (roundId: string, feedback: MunchFeedback, guess?: RoundGuess) => void,
+  { gameSlug, initialRound, selection, storageScope, daily, roundLimit }: GameRoundOptions,
+  onFeedback?: (roundId: string, feedback: RoundFeedbackEvent, guess?: RoundGuess) => void,
 ) {
   const { topic, difficulty } = selection ?? {};
-  const gameKey = `guess-the-game:play:v1:${gameSlug}`;
+  const gameKey = storageScope
+    ? `guess-the-game:play:v1:${storageScope}:${gameSlug}`
+    : `guess-the-game:play:v1:${gameSlug}`;
   const storageKey = topic || difficulty
     ? `${gameKey}:${JSON.stringify([topic ?? "", difficulty ?? ""])}`
     : gameKey;
@@ -70,6 +77,8 @@ export function useGameRound(
     promise: Promise<PublicRound | null>;
     round: PublicRound | null;
   } | null>(null);
+  const limitReached = roundLimit !== undefined && state.questionNumber >= roundLimit;
+  const nextUnlocked = canAdvanceAfter(state.result);
 
   const save = useCallback((next: RoundState) => {
     current.current = next;
@@ -143,12 +152,13 @@ export function useGameRound(
       recentQuestionIds: snapshot.recentQuestionIds,
       sessionId: sessionId.current,
       prefetch,
+      ...(daily ? { daily } : {}),
       ...(topic ? { topic } : {}),
       ...(difficulty ? { difficulty } : {}),
-    }).then(({ round }) => round), [difficulty, gameSlug, topic]);
+    }).then(({ round }) => round), [daily, difficulty, gameSlug, topic]);
 
   useEffect(() => {
-    if (!state.round || !canAdvanceAfter(state.result) ||
+    if (!state.round || !nextUnlocked || limitReached ||
       state.expired || preload.current?.source === state.round.id) return;
     const source = state.round.id;
     const promise = requestNext(state, true).then(
@@ -159,14 +169,15 @@ export function useGameRound(
       () => null,
     );
     preload.current = { source, promise, round: null };
-  }, [state, requestNext]);
+  }, [state, requestNext, limitReached, nextUnlocked]);
 
   async function act(action: Action, guess?: RoundGuess) {
     const snapshot = current.current;
     const round = snapshot.round;
     if (busy.current || !sessionId.current) return;
     if (action !== "next" && (!round || snapshot.result || snapshot.expired)) return;
-    if (action === "next" && (!round || snapshot.expired || !canAdvanceAfter(snapshot.result))) return;
+    if (action === "next" && (!round || snapshot.expired || !canAdvanceAfter(snapshot.result) ||
+      (roundLimit !== undefined && snapshot.questionNumber >= roundLimit))) return;
     if (action === "hint" && snapshot.hintsExhausted) return;
 
     busy.current = true;
@@ -224,22 +235,45 @@ export function useGameRound(
         action === "check" ? { ...identity, ...answer } : identity,
       );
       if (!latest()) return;
-      if (response.status === "retry") {
-        focus.current = "input";
-        setRetryNumber(number => number + 1);
-        save({ ...current.current, lastAccuracy: response.accuracy, lastAccuracyMessage: response.message });
-        onFeedback?.(round.id, "wrong", guess);
-        if (!snapshot.hintsExhausted) {
-          // The existing endpoint preserves the reviewed order and records the hint once.
-          await appendHint(false).catch(() => undefined);
+      if (response.status === "spelling") {
+        save({ ...current.current, round: { ...round, spelling: response.spelling } });
+        if (response.outcome === "accepted") onFeedback?.(round.id, "letter", guess);
+        if (response.outcome === "rejected") {
+          setNotice("Try another letter. Your correct letters stay in place.");
+          onFeedback?.(round.id, "wrong", guess);
+          if (!snapshot.hintsExhausted) await appendHint(false).catch(() => undefined);
         }
         return;
       }
+      if (response.status === "retry") {
+        focus.current = "input";
+        const rejected = typeof guess === "object" && "choiceId" in guess ? guess.choiceId : null;
+        const duplicate = response.newMistake === false ||
+          Boolean(rejected && snapshot.rejectedChoiceIds.includes(rejected));
+        save({
+          ...current.current,
+          lastAccuracy: response.accuracy,
+          lastAccuracyMessage: response.message,
+          rejectedChoiceIds: rejected && !duplicate ? [...snapshot.rejectedChoiceIds, rejected] : snapshot.rejectedChoiceIds,
+        });
+        if (duplicate) return;
+        setRetryNumber(number => number + 1);
+        onFeedback?.(round.id, "wrong", guess);
+        // The existing endpoint preserves the reviewed order and records one hint.
+        if (!snapshot.hintsExhausted) await appendHint(false).catch(() => undefined);
+        return;
+      }
       focus.current = "result";
-      save({ ...current.current, result: response.result, lastAccuracy: null });
+      save({
+        ...current.current,
+        round: response.spelling ? { ...round, spelling: response.spelling } : round,
+        result: response.result,
+        lastAccuracy: null,
+      });
       const outcome = response.result.outcome;
-      onFeedback?.(round.id, action === "reveal" ? "skipped"
-        : outcome === "correct" || outcome === "assisted" || outcome === "within" ? "correct" : "wrong");
+      const assistedActivity = outcome === "assisted" && (gameSlug === "guess-the-word" || gameSlug === "yes-or-no");
+      onFeedback?.(round.id, action === "reveal" ? "skipped" : assistedActivity ? "assisted"
+        : outcome === "correct" || outcome === "assisted" || outcome === "within" ? "correct" : "wrong", guess);
     } catch (error) {
       if (!latest()) return;
       if (error instanceof PlayRequestError && error.code === "expired") {
@@ -271,7 +305,8 @@ export function useGameRound(
 
   return {
     state, pending, notice, retryNumber,
-    canAdvance: !state.expired && canAdvanceAfter(state.result),
+    canAdvance: !state.expired && nextUnlocked && !limitReached,
+    dailyComplete: !state.expired && nextUnlocked && limitReached,
     act, updateInput, startOver,
     refs: { questionHeading, resultHeading, inputElement, firstChoice, lastHint },
   };

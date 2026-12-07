@@ -20,17 +20,22 @@ const resultTitles: Record<PlayResult["outcome"], string> = {
 
 const measurement = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 8 });
 
-export function Accuracy({ value, retry = false, feedback }: { value: number; retry?: boolean; feedback?: string }) {
+export function Accuracy({ value, passed, retry = false, feedback }: {
+  value: number;
+  passed?: boolean;
+  retry?: boolean;
+  feedback?: string;
+}) {
   const rounded = Math.round(value * 100) / 100;
   const label = rounded === PASS_ACCURACY && rounded !== value
     ? `${value > rounded ? ">" : "<"}${rounded}`
     : String(rounded);
   return (
-    <div className={styles.accuracy} data-passed={value > PASS_ACCURACY}>
+    <div className={styles.accuracy} data-passed={passed ?? value > PASS_ACCURACY}>
       {feedback && <p><strong>{feedback}</strong></p>}
       <p><strong>{label}%</strong> accuracy</p>
       <meter min={0} max={100} value={value} aria-label="Answer accuracy" />
-      {retry && <p>Score more than {PASS_ACCURACY}% to unlock the next question. Try again.</p>}
+      {retry && !feedback && <p>Try another answer.</p>}
     </div>
   );
 }
@@ -48,6 +53,7 @@ function sameAnswer(guess: PlayResult["guess"], answer: PlayResult["answer"]) {
 }
 
 function resultTitle({ accuracy, outcome }: PlayResult) {
+  if (outcome === "assisted" || outcome === "within") return resultTitles[outcome];
   if (accuracy !== undefined && accuracy <= PASS_ACCURACY) return "Not quite";
   if (accuracy !== undefined && accuracy < 100) return "Level passed";
   return resultTitles[outcome];
@@ -60,7 +66,7 @@ export function RoundFeedback({ result, prompt, headingRef }: {
 }) {
   const statusId = useId();
   const { clues, explanation } = answerReasoning(prompt, result.explanation);
-  const { answer, guess, unit, accuracy } = result;
+  const { answer, guess, unit, accuracy, firstGuess, tolerancePercent } = result;
   const sources = result.sources.filter(({ url }) => /^https?:\/\//i.test(url));
 
   return (
@@ -94,13 +100,20 @@ export function RoundFeedback({ result, prompt, headingRef }: {
             </div>
           ))}
         </div>
+      ) : firstGuess !== undefined && firstGuess !== answer ? (
+        <dl className={styles.values}>
+          <div><dt>Your first choice</dt><dd>{displayAnswer(firstGuess)}</dd></div>
+        </dl>
       ) : guess !== undefined && !sameAnswer(guess, answer) && (
         <dl className={styles.values}>
           <div><dt>Your guess</dt><dd>{displayAnswer(guess, unit)}</dd></div>
         </dl>
       )}
-      {accuracy !== undefined && <Accuracy value={accuracy} />}
-      {typeof answer === "number" && <p className={styles.explanation}>{sizeRule}</p>}
+      {accuracy !== undefined && <Accuracy value={accuracy} passed={result.outcome === "within" || undefined} />}
+      {typeof answer === "number" && <p className={styles.explanation}>
+        {tolerancePercent === undefined ? sizeRule
+          : `This question accepts an error of less than ${tolerancePercent}% of the reference value.`}
+      </p>}
       {sources.length > 0 && (
         <ul className={styles.sources} aria-label="Sources">
           {sources.map(({ label, url }) => <li key={url}><a href={url}>{label}</a></li>)}

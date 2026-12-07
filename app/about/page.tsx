@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { StaticPage } from "@/components/StaticPage";
+import { colorGame } from "@/lib/home-games";
 import { pageMetadata } from "@/lib/legal/metadata";
 import { playGames } from "@/lib/play/games";
 import { site } from "@/lib/site";
@@ -16,7 +17,7 @@ export default function AboutPage() {
     <StaticPage
       path="/about"
       title={`About ${site.name}`}
-      lead="Use written clues to identify movies, books, words, and plants, estimate a measurement, or work through a logic puzzle."
+      lead="Match colors with Pip, use written clues to identify movies, books, words, and plants, estimate a measurement, or work through a logic puzzle."
       updated={false}
     >
       <h2>Choose a game</h2>
@@ -27,6 +28,10 @@ export default function AboutPage() {
             <p>{game.description}</p>
           </li>
         ))}
+        <li>
+          <Link href={`/${colorGame.slug}`}>{colorGame.name}</Link>
+          <p>{colorGame.description}</p>
+        </li>
       </ul>
 
       <h2>How to play</h2>

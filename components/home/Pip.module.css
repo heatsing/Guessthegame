@@ -1,0 +1,130 @@
+.pip,
+.heroArt {
+  --art-play-state: paused;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.pip[data-in-view="true"],
+.heroArt[data-in-view="true"] {
+  --art-play-state: running;
+}
+
+.pip svg,
+.heroArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pipDrawing {
+  transform-origin: 172px 177px;
+}
+
+.tail {
+  transform-origin: 127px 137px;
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.leftLeaves {
+  transform-origin: 111px 160px;
+}
+
+.rightLeaves {
+  transform-origin: 651px 206px;
+}
+
+.heroBug {
+  transform-origin: 572px 81px;
+}
+
+.wing {
+  transform-origin: 572px 73px;
+}
+
+.heroGlints {
+  transform-origin: 389px 91px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pipDrawing {
+    animation: pip-breathe 4.6s ease-in-out infinite both;
+    animation-play-state: var(--art-play-state);
+  }
+
+  .eyes {
+    animation: blink 6.2s ease-in-out infinite both;
+    animation-play-state: var(--art-play-state);
+  }
+
+  .tail {
+    animation: tail-sway 5.6s ease-in-out infinite both;
+    animation-play-state: var(--art-play-state);
+  }
+
+  .leftLeaves,
+  .rightLeaves {
+    animation: leaf-sway 7s ease-in-out infinite both;
+    animation-play-state: var(--art-play-state);
+  }
+
+  .rightLeaves {
+    animation-delay: 570ms;
+  }
+
+  .heroBug {
+    animation: bug-bob 3.4s ease-in-out infinite both;
+    animation-play-state: var(--art-play-state);
+  }
+
+  .wing {
+    animation: wing-wiggle 580ms ease-in-out infinite both;
+    animation-play-state: var(--art-play-state);
+  }
+
+  .heroGlints {
+    animation: glint 3.8s ease-in-out infinite both;
+    animation-play-state: var(--art-play-state);
+  }
+}
+
+@keyframes pip-breathe {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.009, 1.016); }
+}
+
+@keyframes blink {
+  0%, 51%, 56%, 76%, 81%, 100% { transform: scaleY(1); }
+  54%, 79% { transform: scaleY(0.12); }
+}
+
+@keyframes tail-sway {
+  0%, 100% { transform: rotate(0); }
+  49% { transform: rotate(4deg); }
+}
+
+@keyframes leaf-sway {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-1.5deg); }
+}
+
+@keyframes bug-bob {
+  0%, 100% { transform: translateY(0); }
+  43% { transform: translate(3px, -6px) rotate(5deg); }
+  72% { transform: translate(-2px, 2px) rotate(-2deg); }
+}
+
+@keyframes wing-wiggle {
+  0%, 100% { transform: rotate(1deg); }
+  50% { transform: rotate(-8deg); }
+}
+
+@keyframes glint {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.57; }
+}

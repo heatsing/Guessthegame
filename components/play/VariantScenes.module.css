@@ -1,0 +1,219 @@
+.scene {
+  width: min(100%, 31rem);
+  min-width: 0;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pageTurn {
+  opacity: 0;
+  transform-origin: 211px 158px;
+}
+
+.scene[data-motion="waiting"] .pageTurn {
+  opacity: 1;
+  transform: skewX(-16deg) scaleX(0.57) translateY(-12px);
+}
+
+.scene[data-motion="wrong"] .bookGuest {
+  transform: translateY(16px);
+}
+
+.wateringCan {
+  transform-origin: 327px 116px;
+}
+
+.droplets {
+  opacity: 0;
+}
+
+.scene[data-motion="waiting"] .wateringCan {
+  transform: rotate(-15deg);
+}
+
+.scene[data-motion="waiting"] .droplets {
+  opacity: 0.92;
+}
+
+.growth,
+.sprout {
+  transform-origin: 210px 172px;
+}
+
+.scene[data-motion="wrong"] .sprout {
+  transform: rotate(15deg) scaleY(0.83);
+}
+
+.scene[data-variant-scene="frog"] {
+  --frog-distance: -105px;
+  --frog-lean: -7deg;
+}
+
+.scene[data-side="no"] {
+  --frog-distance: 105px;
+  --frog-lean: 7deg;
+}
+
+.frog {
+  transform-origin: 210px 174px;
+}
+
+.scene[data-motion="waiting"] .frog {
+  transform: translateY(2px) scale(1.04, 0.92);
+}
+
+.scene[data-motion="correct"] .frog {
+  transform: translate(var(--frog-distance), 26px);
+}
+
+.scene[data-motion="wrong"][data-side="yes"] .yesPad .pad,
+.scene[data-motion="wrong"][data-side="no"] .noPad .pad {
+  opacity: 0.68;
+  transform: translateY(7px);
+}
+
+.splash {
+  opacity: 0.9;
+  transform-origin: 210px 210px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-motion="waiting"] .pageTurn {
+    animation: turn-page 1080ms cubic-bezier(.36, .11, .26, .98) infinite both;
+  }
+
+  .scene[data-motion="correct"] .pageTurn {
+    animation: turn-page 720ms cubic-bezier(.36, .11, .26, .98) both;
+  }
+
+  .scene[data-motion="correct"] .bookGuest {
+    animation: emerge 790ms cubic-bezier(.2, .86, .36, 1) both;
+  }
+
+  .scene[data-motion="wrong"] .bookGuest {
+    animation: peek 700ms ease-in-out both;
+  }
+
+  .scene[data-motion="waiting"] .wateringCan {
+    animation: water 930ms ease-in-out infinite both;
+  }
+
+  .scene[data-motion="waiting"] .droplets {
+    animation: fall-drops 930ms ease-in-out infinite both;
+  }
+
+  .scene[data-motion="correct"] .growth {
+    animation: grow 920ms cubic-bezier(.18, .69, .37, 1.02) both;
+  }
+
+  .scene[data-motion="wrong"] .sprout {
+    animation: droop 1020ms ease-in-out both;
+  }
+
+  .scene[data-motion="correct"] .frog {
+    animation: leap 670ms cubic-bezier(.29, .7, .37, .96) both;
+  }
+
+  .scene[data-motion="correct"] .crown {
+    animation: crown-in 670ms ease-out both;
+  }
+
+  .scene[data-motion="wrong"] .frog {
+    animation: leap-back 990ms cubic-bezier(.34, .62, .38, 1) both;
+  }
+
+  .scene[data-motion="wrong"][data-side="yes"] .yesPad .pad,
+  .scene[data-motion="wrong"][data-side="no"] .noPad .pad {
+    animation: sink-pad 990ms ease-in-out both;
+  }
+
+  .scene[data-motion="wrong"] .splash {
+    animation: splash 990ms ease-out both;
+  }
+
+  :global([data-in-view="false"]) .scene[data-motion] * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes turn-page {
+  0% { opacity: 0; transform: perspective(380px) rotateY(0deg); }
+  12% { opacity: 1; }
+  47% { transform: perspective(380px) rotateY(-90deg) rotate(-19deg); }
+  84% { opacity: 1; }
+  100% { opacity: 0; transform: perspective(380px) rotateY(-180deg); }
+}
+
+@keyframes emerge {
+  0%, 25% { opacity: 0; transform: translateY(67px); }
+  53% { opacity: 1; }
+  76% { transform: translateY(-7px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes peek {
+  0% { opacity: 0; transform: translateY(62px); }
+  48% { opacity: 1; transform: translateY(9px); }
+  100% { opacity: 1; transform: translateY(16px); }
+}
+
+@keyframes water {
+  0%, 100% { transform: rotate(-3deg); }
+  38%, 62% { transform: rotate(-18deg); }
+}
+
+@keyframes fall-drops {
+  0%, 29% { opacity: 0; transform: translate(4px, -5px); }
+  44%, 68% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-7px, 12px); }
+}
+
+@keyframes grow {
+  0% { opacity: 0.5; transform: scale(0.7, 0.32); }
+  74% { opacity: 1; transform: scale(1.035, 1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes droop {
+  0%, 100% { transform: rotate(0) scale(1); }
+  35%, 56% { transform: rotate(18deg) scale(1.08, 0.73); }
+  81% { transform: rotate(-3deg) scale(0.99, 1.03); }
+}
+
+@keyframes leap {
+  0% { transform: translateY(2px) scale(1.06, 0.9); }
+  41% { transform: translate(calc(var(--frog-distance) * 0.46), -39px) rotate(var(--frog-lean)); }
+  82% { transform: translate(var(--frog-distance), 27px) scale(1.045, 0.95); }
+  100% { transform: translate(var(--frog-distance), 26px); }
+}
+
+@keyframes leap-back {
+  0%, 100% { transform: translate(0, 0); }
+  12% { transform: translateY(3px) scale(1.06, 0.9); }
+  34% { transform: translate(calc(var(--frog-distance) * 0.49), -39px) rotate(var(--frog-lean)); }
+  55% { transform: translate(var(--frog-distance), 26px); }
+  65% { transform: translate(var(--frog-distance), 38px) scale(0.97, 0.79); }
+  82% { transform: translate(calc(var(--frog-distance) * 0.45), -24px); }
+}
+
+@keyframes crown-in {
+  0%, 57% { opacity: 0; }
+  90%, 100% { opacity: 1; }
+}
+
+@keyframes sink-pad {
+  0%, 49%, 100% { opacity: 1; transform: translateY(0); }
+  65%, 73% { opacity: 0.65; transform: translateY(13px); }
+}
+
+@keyframes splash {
+  0%, 45% { opacity: 0; transform: translateY(5px) scale(0.35); }
+  60%, 70% { opacity: 1; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-13px) scale(1.11); }
+}

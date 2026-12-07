@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CHOICE_ID_PATTERN } from "@/lib/play/choices";
 import { findPlayGame } from "@/lib/play/games";
 import { handleRoundAction, loadNextRound } from "@/lib/play/service";
+import { MAX_SPELLING_LENGTH } from "@/lib/play/spelling";
 import { getQuestionStore } from "@/lib/play/store";
 
 const session = z.object({ sessionId: z.string().uuid() });
@@ -18,6 +19,7 @@ const actionPayload = z.union([
       topic: z.string().max(80).optional(),
       difficulty: z.string().max(40).optional(),
       prefetch: z.boolean().optional(),
+      daily: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     }),
     round.extend({ action: z.literal("resume") }),
     revision.extend({ action: z.literal("hint"), hintCount: z.number().int().min(0).max(2) }),
@@ -26,10 +28,20 @@ const actionPayload = z.union([
   check.extend({
     guess: z.union([z.string().max(320), z.number(), z.boolean()]),
     choiceId: z.never().optional(),
+    tileId: z.never().optional(),
+    position: z.never().optional(),
   }),
   check.extend({
     choiceId: z.string().regex(CHOICE_ID_PATTERN),
     guess: z.never().optional(),
+    tileId: z.never().optional(),
+    position: z.never().optional(),
+  }),
+  check.extend({
+    tileId: z.string().regex(CHOICE_ID_PATTERN),
+    position: z.number().int().min(0).max(MAX_SPELLING_LENGTH - 1),
+    guess: z.never().optional(),
+    choiceId: z.never().optional(),
   }),
 ]);
 

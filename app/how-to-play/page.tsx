@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
 import { StaticPage } from "@/components/StaticPage";
+import { colorGame } from "@/lib/home-games";
 import { HOW_TO_PLAY_FAQS, howToPlayFaqJsonLd } from "@/lib/legal/faq";
 import { pageMetadata } from "@/lib/legal/metadata";
 import { playGames } from "@/lib/play/games";
@@ -30,6 +31,10 @@ export default function HowToPlayPage() {
             <p>{game.rule}</p>
           </section>
         ))}
+        <section>
+          <h3><Link href={`/${colorGame.slug}`}>{colorGame.name}</Link></h3>
+          <p>{colorGame.rule}</p>
+        </section>
 
         <h2>Frequently asked questions</h2>
         {HOW_TO_PLAY_FAQS.map((faq) => (

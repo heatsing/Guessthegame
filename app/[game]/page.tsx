@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GamePlayer } from "@/components/play/GamePlayer";
+import { dailyDate } from "@/lib/daily";
 import { gameGuides } from "@/lib/play/game-guides";
 import { findPlayGame, playGames } from "@/lib/play/games";
 import { loadGame } from "@/lib/play/service";
@@ -41,18 +42,20 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
   if (!config) notFound();
   await connection();
 
-  const { topic, difficulty } = await searchParams;
+  const { topic, difficulty, mode } = await searchParams;
+  const daily = mode === "daily" ? dailyDate() : undefined;
   const selection = {
     topic: typeof topic === "string" && /^[a-z0-9-]{1,80}$/.test(topic) ? topic : undefined,
     difficulty: typeof difficulty === "string" && difficulties.includes(difficulty) ? difficulty : undefined,
   };
-  const { round, topics } = await loadGame(config, selection);
+  const { round, topics, dailyCount } = await loadGame(config, selection, daily);
+  const storageScope = daily ? `daily:${daily}` : undefined;
   const related = playGames
     .filter(({ slug }) => slug !== config.slug)
     .toSorted((a, b) => Number(b.answerType === config.answerType) - Number(a.answerType === config.answerType));
 
   return (
-    <div className={[styles.page, fredoka.variable, lilita.variable].join(" ")}>
+    <div className={[styles.page, fredoka.variable, lilita.variable].join(" ")} data-game-theme={config.slug}>
       <header className={styles.header}>
         <nav aria-label="Site">
           <Brand className={styles.brand} />
@@ -66,17 +69,21 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
       <main className={styles.main}>
         <section className={styles.play} id="play" aria-labelledby="game-title" tabIndex={-1}>
           <GamePlayer
-            key={JSON.stringify([config.slug, selection.topic, selection.difficulty])}
+            key={JSON.stringify([config.slug, storageScope, selection.topic, selection.difficulty])}
             gameName={config.name}
             gameSlug={config.slug}
             initialRound={round}
             selection={selection}
+            storageScope={storageScope}
+            daily={daily}
+            roundLimit={daily && dailyCount ? dailyCount : undefined}
           />
 
           <div className={styles.playTools}>
             <details className={styles.questionFilters} open={Boolean(selection.topic || selection.difficulty)}>
               <summary>Question filters</summary>
               <form className={styles.filters} action={`/${config.slug}`} aria-label="Choose questions">
+                {daily && <input type="hidden" name="mode" value="daily" />}
                 {topics.length > 1 && (
                   <label>
                     Topic
