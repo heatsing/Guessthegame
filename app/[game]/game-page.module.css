@@ -1,15 +1,17 @@
 .page {
-  --game-paper: #f6f7f3;
-  --game-ink: #172625;
-  --game-accent: #14533d;
-  --game-accent-hover: #1c654c;
-  --game-muted: #506059;
-  --game-line: #d7e0d8;
-  --game-control-line: #7c9185;
-  --game-tint: #e9f1e9;
-  --game-ring: #20654c;
-  --game-radius: 0.65rem;
-  --game-play-width: 720px;
+  --game-paper: #f1e9ff;
+  --game-ink: #2b1943;
+  --game-accent: #6839b9;
+  --game-accent-hover: #55328f;
+  --game-muted: #665578;
+  --game-line: #e2d4f1;
+  --game-control-line: #9d80bc;
+  --game-tint: #f0e6fb;
+  --game-ring: #6638a6;
+  --game-radius: 0.95rem;
+  --game-play-width: 63rem;
+  --game-display: var(--font-game-fredoka), "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --game-cartoon: var(--font-game-lilita), var(--game-display);
   --navy: var(--game-accent);
   --muted: var(--game-muted);
 
@@ -20,6 +22,7 @@
 
 .header {
   border-bottom: 1px solid var(--game-line);
+  background: #f6eeff;
 }
 
 .header nav {
@@ -27,7 +30,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
-  width: min(calc(100% - 40px), 1060px);
+  width: min(calc(100% - 32px), var(--game-play-width));
   min-height: 62px;
   margin-inline: auto;
   color: var(--game-accent);
@@ -43,6 +46,15 @@
 .brand {
   gap: 0.55rem;
   color: var(--game-ink);
+  font-family: var(--game-cartoon);
+  font-size: 1.25rem;
+}
+
+.brand img {
+  border: 2px solid var(--game-ink);
+  border-radius: 0.62rem;
+  box-shadow: 0 2px var(--game-ink);
+  transform: rotate(-7deg);
 }
 
 .navLinks {
@@ -58,9 +70,9 @@
 }
 
 .main {
-  width: min(calc(100% - 32px), 880px);
+  width: min(calc(100% - 28px), var(--game-play-width));
   margin-inline: auto;
-  padding-top: clamp(1.55rem, 4.2vw, 3rem);
+  padding-top: clamp(0.7rem, 2vw, 1.2rem);
 }
 
 .play {
@@ -69,38 +81,12 @@
   scroll-margin-top: 1rem;
 }
 
-.playHeading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.05rem;
-}
-
-.title {
-  color: var(--game-ink);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.15rem, 5.5vw, 3.45rem);
-  line-height: 1.06;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-
-.gameArtwork {
-  display: none;
-  width: 96px;
-  height: auto;
-  border: 1px solid var(--game-line);
-  border-radius: var(--game-radius);
-  object-fit: cover;
-}
-
 .playTools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 0.85rem;
-  margin-top: 0.35rem;
+  margin-top: 0.65rem;
 }
 
 .questionFilters summary,
@@ -181,14 +167,6 @@
 
 @media (min-width: 40rem) {
   .main {
-    width: min(calc(100% - 48px), 880px);
-  }
-
-  .playHeading {
-    margin-bottom: 1.35rem;
-  }
-
-  .gameArtwork {
-    display: block;
+    width: min(calc(100% - 48px), var(--game-play-width));
   }
 }

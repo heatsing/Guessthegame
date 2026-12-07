@@ -1,3 +1,4 @@
+import { gradeChoice, publicChoices } from "./choices";
 import { gradeAnswer, revealTitle, withResultAccuracy } from "./grading";
 import { canAdvanceAfter } from "./result";
 import { getQuestionStore, type QuestionStore } from "./store";
@@ -5,6 +6,7 @@ import { PASS_ACCURACY, type PlayGame, type PrivateRound, type PublicRound } fro
 
 export function toPublicRound(round: PrivateRound): PublicRound {
   const { question } = round;
+  const choices = publicChoices(round);
   return {
     id: round.id,
     questionId: question.questionId,
@@ -12,6 +14,7 @@ export function toPublicRound(round: PrivateRound): PublicRound {
     prompt: question.prompt,
     answerType: question.answerConfig.type,
     ...(question.answerConfig.type === "number" ? { unit: question.answerConfig.unit } : {}),
+    ...(choices ? { choices } : {}),
   };
 }
 
@@ -31,17 +34,27 @@ export async function loadGame(game: PlayGame, selection: { topic?: string; diff
 
 type RoundRequest = { roundId: string; sessionId: string };
 type RevisionRequest = RoundRequest & { revision: number };
+type CheckRequest = RevisionRequest & { action: "check" } & (
+  { guess: string | number | boolean; choiceId?: never } |
+  { choiceId: string; guess?: never }
+);
 
 export type RoundAction =
   | (RoundRequest & { action: "resume" })
   | (RevisionRequest & { action: "hint"; hintCount: number })
-  | (RevisionRequest & { action: "check"; guess: string | number | boolean })
+  | CheckRequest
   | (RevisionRequest & { action: "reveal" });
 
 const expired = {
   code: "expired",
   message: "This question is no longer available. Choose Start over to play again.",
 };
+
+function gradeCheck(round: PrivateRound, request: CheckRequest) {
+  return request.choiceId === undefined
+    ? gradeAnswer(round.question, request.guess, round.hintCount)
+    : gradeChoice(round, request.choiceId);
+}
 
 export async function loadNextRound(
   store: QuestionStore,
@@ -108,7 +121,7 @@ export async function handleRoundAction(store: QuestionStore, gameSlug: string, 
     if (result) return { status: 200, body: { status: "settled", result } };
 
     const grade = request.action === "check"
-      ? gradeAnswer(question, request.guess, round.hintCount)
+      ? gradeCheck(round, request)
       : revealTitle(question);
     if (grade.status === "invalid") {
       return { status: 422, body: { code: "invalid", message: grade.message } };

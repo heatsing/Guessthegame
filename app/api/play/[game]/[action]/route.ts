@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CHOICE_ID_PATTERN } from "@/lib/play/choices";
 import { findPlayGame } from "@/lib/play/games";
 import { handleRoundAction, loadNextRound } from "@/lib/play/service";
 import { getQuestionStore } from "@/lib/play/store";
@@ -7,22 +8,29 @@ import { getQuestionStore } from "@/lib/play/store";
 const session = z.object({ sessionId: z.string().uuid() });
 const round = session.extend({ roundId: z.string().uuid() });
 const revision = round.extend({ revision: z.number().int().positive() });
+const check = revision.extend({ action: z.literal("check") });
 
-const actionPayload = z.discriminatedUnion("action", [
-  round.extend({
-    action: z.literal("next"),
-    recentQuestionIds: z.array(z.string().max(160)).max(200).optional(),
-    topic: z.string().max(80).optional(),
-    difficulty: z.string().max(40).optional(),
-    prefetch: z.boolean().optional(),
-  }),
-  round.extend({ action: z.literal("resume") }),
-  revision.extend({ action: z.literal("hint"), hintCount: z.number().int().min(0).max(2) }),
-  revision.extend({
-    action: z.literal("check"),
+const actionPayload = z.union([
+  z.discriminatedUnion("action", [
+    round.extend({
+      action: z.literal("next"),
+      recentQuestionIds: z.array(z.string().max(160)).max(200).optional(),
+      topic: z.string().max(80).optional(),
+      difficulty: z.string().max(40).optional(),
+      prefetch: z.boolean().optional(),
+    }),
+    round.extend({ action: z.literal("resume") }),
+    revision.extend({ action: z.literal("hint"), hintCount: z.number().int().min(0).max(2) }),
+    revision.extend({ action: z.literal("reveal") }),
+  ]),
+  check.extend({
     guess: z.union([z.string().max(320), z.number(), z.boolean()]),
+    choiceId: z.never().optional(),
   }),
-  revision.extend({ action: z.literal("reveal") }),
+  check.extend({
+    choiceId: z.string().regex(CHOICE_ID_PATTERN),
+    guess: z.never().optional(),
+  }),
 ]);
 
 function reply(body: unknown, status = 200) {

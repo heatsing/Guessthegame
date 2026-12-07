@@ -4,10 +4,11 @@ import { canAdvanceAfter, currentResult } from "@/lib/play/result";
 import type { PlayResult, PlayRetry, PublicRound } from "@/lib/play/types";
 
 import { newRoundState, readRoundSession, saveRoundSession, type RoundState } from "./session";
+import type { MunchFeedback } from "./useMunchRewards";
 
 type Action = "check" | "hint" | "reveal" | "next";
-type Guess = string | boolean;
-type Pending = { action: Action; guess?: Guess };
+export type RoundGuess = string | boolean | { choiceId: string };
+type Pending = { action: Action; guess?: RoundGuess };
 type ResumeResponse = { round: PublicRound; hints: string[]; hasMore?: boolean; result?: PlayResult };
 type CheckResponse =
   | PlayRetry
@@ -21,12 +22,12 @@ class PlayRequestError extends Error {
   }
 }
 
-async function request<T>(gameSlug: string, action: string, body: object): Promise<T> {
+async function request<T>(gameSlug: string, action: string, body: object, timeout = 15000): Promise<T> {
   const response = await fetch(`/api/play/${gameSlug}/${action}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(timeout),
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload) {
@@ -41,7 +42,10 @@ export type GameRoundOptions = {
   selection?: { topic?: string; difficulty?: string };
 };
 
-export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOptions) {
+export function useGameRound(
+  { gameSlug, initialRound, selection }: GameRoundOptions,
+  onFeedback?: (roundId: string, feedback: MunchFeedback, guess?: RoundGuess) => void,
+) {
   const { topic, difficulty } = selection ?? {};
   const gameKey = `guess-the-game:play:v1:${gameSlug}`;
   const storageKey = topic || difficulty
@@ -122,6 +126,7 @@ export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOpt
   useLayoutEffect(() => {
     const target = focus.current;
     if (!target) return;
+    if (target === "input" && !inputElement.current && pending) return;
     const element = {
       question: questionHeading.current,
       input: inputElement.current ?? firstChoice.current,
@@ -156,7 +161,7 @@ export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOpt
     preload.current = { source, promise, round: null };
   }, [state, requestNext]);
 
-  async function act(action: Action, guess?: Guess) {
+  async function act(action: Action, guess?: RoundGuess) {
     const snapshot = current.current;
     const round = snapshot.round;
     if (busy.current || !sessionId.current) return;
@@ -184,11 +189,11 @@ export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOpt
       if (!round) return;
 
       const identity = { roundId: round.id, revision: round.revision, sessionId: sessionId.current };
-      if (action === "hint") {
+      async function appendHint(manual: boolean) {
         const response = await request<HintResponse>(gameSlug, "hint", {
           ...identity,
           hintCount: snapshot.hints.length,
-        });
+        }, manual ? 15000 : 4000);
         if (!latest()) return;
         if (response.result) {
           focus.current = "result";
@@ -198,28 +203,43 @@ export function useGameRound({ gameSlug, initialRound, selection }: GameRoundOpt
         const hints = response.hint && response.hintCount > snapshot.hints.length
           ? [...snapshot.hints, response.hint]
           : snapshot.hints;
-        if (hints.length === snapshot.hints.length) {
-          focus.current = "input";
-          setNotice("No more hints for this question.");
-        } else {
-          focus.current = "hint";
+        if (manual) {
+          if (hints.length === snapshot.hints.length) {
+            focus.current = "input";
+            setNotice("No more hints for this question.");
+          } else {
+            focus.current = "hint";
+          }
         }
         save({ ...current.current, hints, hintsExhausted: response.hasMore === false || !response.hint });
+      }
+
+      if (action === "hint") {
+        await appendHint(true);
         return;
       }
 
+      const answer = typeof guess === "object" ? guess : { guess: guess ?? snapshot.input };
       const response = await request<CheckResponse>(gameSlug, action,
-        action === "check" ? { ...identity, guess: guess ?? snapshot.input } : identity,
+        action === "check" ? { ...identity, ...answer } : identity,
       );
       if (!latest()) return;
       if (response.status === "retry") {
         focus.current = "input";
         setRetryNumber(number => number + 1);
         save({ ...current.current, lastAccuracy: response.accuracy, lastAccuracyMessage: response.message });
+        onFeedback?.(round.id, "wrong", guess);
+        if (!snapshot.hintsExhausted) {
+          // The existing endpoint preserves the reviewed order and records the hint once.
+          await appendHint(false).catch(() => undefined);
+        }
         return;
       }
       focus.current = "result";
       save({ ...current.current, result: response.result, lastAccuracy: null });
+      const outcome = response.result.outcome;
+      onFeedback?.(round.id, action === "reveal" ? "skipped"
+        : outcome === "correct" || outcome === "assisted" || outcome === "within" ? "correct" : "wrong");
     } catch (error) {
       if (!latest()) return;
       if (error instanceof PlayRequestError && error.code === "expired") {

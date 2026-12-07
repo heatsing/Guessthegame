@@ -1,0 +1,207 @@
+.figure {
+  width: min(100%, 20rem);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.monster {
+  transform-origin: 160px 235px;
+}
+
+.leftArm {
+  transform-origin: 57px 164px;
+}
+
+.rightArm {
+  transform-origin: 263px 164px;
+}
+
+.openEyes,
+.openMouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pupils {
+  transform: translate(var(--munch-eye-x, 0px), var(--munch-eye-y, 0px));
+}
+
+.starEyes,
+.squint,
+.openMouth,
+.grimace {
+  display: none;
+}
+
+.figure[data-munch-reaction="ready"] .grin,
+.figure[data-munch-reaction="chew"] .grin,
+.figure[data-munch-reaction="wrong"] :is(.grin, .openEyes),
+.figure[data-munch-reaction="correct"] .openEyes {
+  display: none;
+}
+
+.figure:is([data-munch-reaction="ready"], [data-munch-reaction="chew"]) .openMouth,
+.figure[data-munch-reaction="wrong"] :is(.grimace, .squint),
+.figure[data-munch-reaction="correct"] .starEyes {
+  display: inline;
+}
+
+.figure:is([data-munch-reaction="ready"], [data-munch-reaction="correct"]) .leftArm {
+  transform: rotate(20deg);
+}
+
+.figure:is([data-munch-reaction="ready"], [data-munch-reaction="correct"]) .rightArm {
+  transform: rotate(-20deg);
+}
+
+.confetti,
+.crumb {
+  transform: translate(var(--munch-end-x), var(--munch-end-y)) rotate(var(--munch-twist));
+  transform-origin: 0 0;
+}
+
+.cookieChew,
+.cookieSwallow,
+.cookieSpit {
+  transform-origin: 0 0;
+}
+
+.cookieChew,
+.cookieSwallow {
+  transform: translate(160px, 167px) scale(0.6);
+}
+
+.cookieSpit {
+  transform: translate(220px, 165px) rotate(22deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .figure[data-munch-reaction="idle"] .monster {
+    animation: breathe 4.4s ease-in-out infinite;
+  }
+
+  .figure:is([data-munch-reaction="idle"], [data-munch-reaction="ready"]) .openEyes {
+    animation: blink 5.8s ease-in-out infinite;
+  }
+
+  .figure[data-munch-reaction="ready"] .monster {
+    animation: lean 200ms ease-out both;
+  }
+
+  .figure[data-munch-reaction="chew"] .openMouth {
+    animation: chomp 270ms ease-in-out 3;
+  }
+
+  .figure[data-munch-reaction="chew"] .monster {
+    animation: nibble 270ms ease-in-out 3;
+  }
+
+  .figure[data-munch-reaction="correct"] .monster {
+    animation: hop 660ms cubic-bezier(.22, .77, .31, 1) both;
+  }
+
+  .figure[data-munch-reaction="wrong"] .monster {
+    animation: shake 500ms ease-in-out both;
+  }
+
+  .confetti {
+    animation: scatter 900ms ease-out both;
+  }
+
+  .crumb {
+    animation: scatter 540ms ease-out 160ms both;
+  }
+
+  .cookieChew {
+    animation: feed-cookie 400ms cubic-bezier(.44, .05, .72, .42) both;
+  }
+
+  .cookieSwallow {
+    animation: swallow-cookie 370ms ease-in both;
+  }
+
+  .cookieSpit {
+    animation: spit-cookie 560ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pupils {
+    transform: none;
+  }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: rotate(-0.7deg); }
+  50% { transform: rotate(0.7deg) scale(1.014, 1.022); }
+}
+
+@keyframes blink {
+  0%, 42%, 46%, 79%, 83%, 100% { transform: scaleY(1); }
+  44%, 81% { transform: scaleY(0.11); }
+}
+
+@keyframes lean {
+  from { transform: scale(1); }
+  to { transform: translateY(-3px) scale(1.02, 1.018); }
+}
+
+@keyframes nibble {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025, 0.98); }
+}
+
+@keyframes chomp {
+  0%, 100% { transform: scale(1); }
+  52% { transform: scale(1.12, 0.36); }
+}
+
+@keyframes hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  15%, 77% { transform: translateY(2px) scale(1.04, 0.96); }
+  42% { transform: translateY(-24px) scale(0.98, 1.045); }
+  88% { transform: translateY(-4px) scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0); }
+  23%, 63% { transform: rotate(-4deg); }
+  43%, 80% { transform: rotate(3deg); }
+}
+
+@keyframes scatter {
+  0% {
+    opacity: 0;
+    transform: translate(var(--munch-start-x), var(--munch-start-y)) scale(0.3);
+  }
+  18%, 66% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--munch-end-x), var(--munch-end-y)) rotate(var(--munch-twist));
+  }
+}
+
+@keyframes feed-cookie {
+  0% { transform: translate(164px, 225px) rotate(-14deg); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(160px, 167px) rotate(7deg) scale(0.15); }
+}
+
+@keyframes swallow-cookie {
+  0% { transform: translate(168px, 187px) rotate(14deg) scale(0.86); }
+  74% { opacity: 1; }
+  100% { opacity: 0; transform: translate(160px, 167px) scale(0.12); }
+}
+
+@keyframes spit-cookie {
+  0% { opacity: 0; transform: translate(159px, 165px) scale(0.36); }
+  16%, 68% { opacity: 1; }
+  50% { transform: translate(220px, 154px) rotate(22deg); }
+  100% { opacity: 0; transform: translate(271px, 190px) rotate(78deg) scale(0.65); }
+}

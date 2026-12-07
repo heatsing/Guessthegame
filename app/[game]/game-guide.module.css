@@ -1,14 +1,14 @@
 .guide {
-  --guide-rule: var(--game-line, #d7e0d8);
-  --guide-body: var(--game-muted, #506059);
+  --guide-rule: var(--game-line, #e2d4f1);
+  --guide-body: var(--game-muted, #665578);
 
-  max-width: var(--game-play-width, 720px);
+  max-width: 48rem;
   margin-top: clamp(2.65rem, 7vw, 5rem);
   margin-inline: auto;
   padding-top: clamp(1.85rem, 4vw, 3rem);
   padding-bottom: 0.5rem;
   border-top: 1px solid var(--guide-rule);
-  color: var(--game-ink, #172625);
+  color: var(--game-ink, #2b2141);
 }
 
 .guide :is(h2, h3, [id]) {
@@ -27,7 +27,7 @@
   color: var(--game-accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  text-decoration-color: #6c8b78;
+  text-decoration-color: #8b6bb0;
 }
 
 .guide a:hover {
@@ -241,7 +241,7 @@
 
 .example {
   padding: clamp(1rem, 3vw, 1.4rem);
-  border-inline-start: 3px solid #789b88;
+  border-inline-start: 3px solid #a881cb;
   border-radius: 0 var(--game-radius) var(--game-radius) 0;
   background: var(--game-tint);
 }

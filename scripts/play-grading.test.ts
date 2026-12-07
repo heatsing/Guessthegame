@@ -117,4 +117,29 @@ assert.deepEqual(publicRound, {
   answerType: "number",
   unit: "mm",
 });
+
+const choiceRound = {
+  id: "reviewed-round",
+  question: question({ type: "title", answer: "The Hobbit", aliases: [], distractors: ["Dune", "Emma"] }),
+  version: 0,
+  hintCount: 0,
+  result: null,
+  sessionId: null,
+  createdAt: 0,
+};
+const choices = toPublicRound(choiceRound).choices;
+assert.ok(choices);
+assert.deepEqual(choices.map(({ label }) => label).sort(), ["Dune", "Emma", "The Hobbit"]);
+assert.deepEqual(toPublicRound(choiceRound).choices, choices);
+assert.equal(new Set(choices.map(({ id }) => id)).size, choices.length);
+for (const choice of choices) {
+  assert.match(choice.id, /^[a-f0-9]{24}$/);
+  assert.deepEqual(Object.keys(choice).sort(), ["id", "label"]);
+  assert.ok(!toPublicRound({ ...choiceRound, id: "different-round" }).choices?.some(({ id }) => id === choice.id));
+}
+assert.equal(toPublicRound({
+  ...choiceRound,
+  question: question({ type: "title", answer: "The Hobbit", aliases: [], distractors: ["The Hobbitt", "Dune", "Emma"] }),
+}).choices, undefined);
+
 console.log("Play grading and public fields passed.");

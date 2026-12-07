@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { guessingGames } from "../guessing-games";
+import { distractorIssue } from "./choices";
 import { findPlayGame } from "./games";
 import { normalizeTitle } from "./grading";
 import type { AnswerConfig, Source } from "./types";
@@ -28,13 +29,19 @@ const sourceList = z.array(z.object({
 const measurement = z.number().finite().nonnegative();
 const title = z.string().trim().min(1).max(200);
 const answerSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("title"), answer: title, aliases: z.array(title).max(24) }).strict(),
+  z.object({
+    type: z.literal("title"),
+    answer: title,
+    aliases: z.array(title).max(24),
+    distractors: z.array(title).optional(),
+  }).strict(),
   z.object({
     type: z.literal("number"),
     target: measurement,
     unit: z.string().trim().min(1).max(20),
     min: measurement,
     max: measurement,
+    distractors: z.array(measurement).optional(),
   }).strict(),
   z.object({ type: z.literal("boolean"), answer: z.boolean() }).strict(),
 ]);
@@ -184,6 +191,13 @@ export function preflightQuestions(raw: string) {
     } else {
       const config = answer.data;
       if (answerType && config.type !== answerType) issue(`answer type must be ${answerType}.`);
+      const choices = distractorIssue({
+        gameSlug,
+        answerConfig: config,
+        explanation,
+        sources: sources.success ? sources.data : [],
+      });
+      if (choices) issue(choices);
       if (config.type === "number") {
         if (config.min > config.max) issue("numeric range is reversed.");
         if (config.target < config.min || config.target > config.max) {

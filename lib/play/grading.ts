@@ -7,6 +7,8 @@ export type Grade =
   | PlayRetry
   | { status: "settled"; result: PlayResult };
 
+export type GradeQuestion = Pick<QuestionVersion, "answerConfig" | "explanation" | "gameSlug" | "sources">;
+
 export function normalizeTitle(value: string): string {
   return value
     .trim()
@@ -96,7 +98,7 @@ export function withResultAccuracy(question: QuestionVersion, result: PlayResult
 }
 
 export function gradeAnswer(
-  question: QuestionVersion,
+  question: GradeQuestion,
   guess: unknown,
   hintCount: number,
 ): Grade {

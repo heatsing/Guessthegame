@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Image from "next/image";
+import { Fredoka, Lilita_One } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -7,7 +7,6 @@ import { connection } from "next/server";
 import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GamePlayer } from "@/components/play/GamePlayer";
-import { gamePresentation } from "@/lib/game-presentation";
 import { gameGuides } from "@/lib/play/game-guides";
 import { findPlayGame, playGames } from "@/lib/play/games";
 import { loadGame } from "@/lib/play/service";
@@ -18,8 +17,11 @@ import { GameGuide } from "./GameGuide";
 import styles from "./game-page.module.css";
 
 export const viewport: Viewport = {
-  themeColor: "#f6f7f3",
+  themeColor: "#f7efff",
 };
+
+const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-game-fredoka", display: "swap" });
+const lilita = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--font-game-lilita", display: "swap" });
 
 export async function generateMetadata({ params }: PageProps<"/[game]">): Promise<Metadata> {
   const { game } = await params;
@@ -50,7 +52,7 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
     .toSorted((a, b) => Number(b.answerType === config.answerType) - Number(a.answerType === config.answerType));
 
   return (
-    <div className={styles.page}>
+    <div className={[styles.page, fredoka.variable, lilita.variable].join(" ")}>
       <header className={styles.header}>
         <nav aria-label="Site">
           <Brand className={styles.brand} />
@@ -63,19 +65,9 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
 
       <main className={styles.main}>
         <section className={styles.play} id="play" aria-labelledby="game-title" tabIndex={-1}>
-          <div className={styles.playHeading}>
-            <h1 className={styles.title} id="game-title">{config.name}</h1>
-            <Image
-              alt=""
-              className={styles.gameArtwork}
-              height={72}
-              src={gamePresentation[config.slug].image}
-              unoptimized
-              width={96}
-            />
-          </div>
           <GamePlayer
             key={JSON.stringify([config.slug, selection.topic, selection.difficulty])}
+            gameName={config.name}
             gameSlug={config.slug}
             initialRound={round}
             selection={selection}

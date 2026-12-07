@@ -32,6 +32,17 @@ These are the accepted answer configurations.
 
 Quote JSON columns as CSV strings, doubling each inner double quote. An ordinary UTF-8 spreadsheet export handles this format.
 
+For title and number questions, add two or three reviewed alternatives in the optional `distractors` array to offer three or four choices. A title distractor is a string and a numeric distractor is a number in the configured unit. The options include the canonical title or reference value.
+
+```json
+{ "type": "title", "answer": "The Hobbit", "aliases": [], "distractors": ["Emma", "Dune"] }
+{ "type": "number", "target": 12, "unit": "mm", "min": 10, "max": 14, "distractors": [6, 20, 25] }
+```
+
+Preflight requires distinct distractors and runs each through the same grader players use. Review whether the clue rules out every alternative. An accepted alias, a title close enough to pass, or an estimate with less than 20% error fails distractor preflight. The game displays authored numeric options with their unit. Yes/No always offers its two choices.
+
+Add options to an existing question with `revise`, then publish its reviewed revision. Earlier revisions keep their existing controls. Title and number questions without reviewed options continue to use typed answers.
+
 ## Import and review
 
 Run the commands from the website project after applying the D1 migrations. Operations use the local database by default. Add `--remote` to a database command to use the deployment's D1 database.

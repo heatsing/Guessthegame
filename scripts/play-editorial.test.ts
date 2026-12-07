@@ -44,4 +44,31 @@ const falseAnswer = preflightQuestions(csv(row("yes-or-no", "no-is-valid", { typ
 assert.deepEqual(falseAnswer.errors, []);
 assert.deepEqual(falseAnswer.questions[0].answerConfig, { type: "boolean", answer: false });
 
+const bookChoices = { ...bookAnswer, distractors: ["Emma", "Dune"] };
+const sizeChoices = { type: "number", target: 12, min: 10, max: 14, unit: "mm", distractors: [9.6, 14.4, 25] };
+const reviewed = preflightQuestions(csv(
+  row("guess-the-book", "reviewed-book", bookChoices),
+  row("guess-the-size", "reviewed-size", sizeChoices),
+));
+assert.deepEqual(reviewed.errors, []);
+assert.deepEqual(reviewed.questions.map(({ answerConfig }) => answerConfig), [bookChoices, sizeChoices]);
+
+const choiceErrors = preflightQuestions(csv(
+  row("guess-the-book", "choice-count", { ...bookChoices, distractors: ["Dune"] }),
+  row("guess-the-book", "repeated-choice", { ...bookChoices, distractors: ["Dune", " DUNE ", "Emma"] }),
+  row("guess-the-book", "accepted-alias", { ...bookChoices, aliases: ["Hobbit"], distractors: ["Hobbit", "Dune", "Emma"] }),
+  row("guess-the-book", "accepted-typo", { ...bookChoices, distractors: ["The Hobbitt", "Dune", "Emma"] }),
+  row("guess-the-size", "accepted-number", { ...sizeChoices, distractors: [6, 14, 25] }),
+  row("guess-the-size", "repeated-number", { ...sizeChoices, distractors: [6, 6, 25] }),
+  row("yes-or-no", "boolean-authored-choices", { type: "boolean", answer: false, distractors: [true] }),
+  row("guess-the-book", "too-many-choices", { ...bookChoices, distractors: ["Dune", "Emma", "Dracula", "Shogun"] }),
+));
+assert.equal(choiceErrors.questions.length, 0);
+assert.equal(choiceErrors.errors.length, 8);
+assert.match(choiceErrors.errors[0], /two or three distractors/);
+assert.match(choiceErrors.errors[1], /must be distinct/);
+for (const error of choiceErrors.errors.slice(2, 5)) assert.match(error, /receive a retry/);
+assert.match(choiceErrors.errors[5], /must be distinct/);
+assert.match(choiceErrors.errors[7], /two or three distractors/);
+
 console.log("question CSV preflight tests passed");

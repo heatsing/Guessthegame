@@ -5,7 +5,7 @@ import { mock } from "node:test";
 import { getPlatformProxy } from "wrangler";
 
 import { QuestionStore } from "../lib/play/store";
-import { handleRoundAction, loadNextRound } from "../lib/play/service";
+import { handleRoundAction, loadNextRound, toPublicRound } from "../lib/play/service";
 import type { PlayResult } from "../lib/play/types";
 
 async function testStore() {
@@ -168,7 +168,10 @@ async function testStore() {
     const logicRound = await store.startRound(logicGame);
     assert.ok(logicRound);
     const logicIdentity = { roundId: logicRound.id, revision: 1, sessionId: "logic-feedback" };
-    const firstChoice = await handleRoundAction(store, logicGame, { ...logicIdentity, action: "check", guess: true });
+    const logicChoices = toPublicRound(logicRound).choices;
+    assert.deepEqual(logicChoices?.map(({ label }) => label), ["Yes", "No"]);
+    assert.ok(logicChoices);
+    const firstChoice = await handleRoundAction(store, logicGame, { ...logicIdentity, action: "check", choiceId: logicChoices[0].id });
     assert.equal("result" in firstChoice.body && firstChoice.body.result?.outcome, "incorrect");
     assert.equal("result" in firstChoice.body && firstChoice.body.result?.explanation, "Answer explained");
     const secondChoice = await handleRoundAction(store, logicGame, { ...logicIdentity, action: "check", guess: false });
@@ -186,7 +189,7 @@ async function testStore() {
       db.prepare(`
         INSERT INTO question_revisions (question_id, revision, prompt, hints_json, answer_config_json, explanation, sources_json, created_at)
         VALUES ('scheduled', 1, 'Scheduled clue', '[]', ?, 'Answer explained', '[]', 1)
-      `).bind(JSON.stringify({ type: "number", target: 5, unit: "cm", min: 4, max: 6 })),
+      `).bind(JSON.stringify({ type: "number", target: 5, unit: "cm", min: 4, max: 6, distractors: [1, 10, 12] })),
     ]);
     let now = availableAt - 1;
     const clock = mock.method(Date, "now", () => now);
@@ -203,6 +206,30 @@ async function testStore() {
       await db.prepare("UPDATE questions SET available_at = ? WHERE id = 'scheduled'").bind(availableAt + 1).run();
       assert.equal(await store.startRound(scheduledGame), null);
       assert.deepEqual(await store.getRound(scheduledGame, opened.id), opened);
+
+      const numberChoices = toPublicRound(opened).choices;
+      assert.ok(numberChoices);
+      assert.deepEqual(numberChoices.map(({ label }) => label).sort(), ["1 cm", "10 cm", "12 cm", "5 cm"]);
+      const numberIdentity = { roundId: opened.id, revision: 1, sessionId: "size-choices" };
+      const invalid = await handleRoundAction(store, scheduledGame, {
+        ...numberIdentity, action: "check", choiceId: logicChoices[1].id,
+      });
+      assert.equal(invalid.status, 422);
+      assert.deepEqual(await store.getRound(scheduledGame, opened.id), opened);
+      const wrongChoice = numberChoices.find(({ label }) => label === "1 cm");
+      const correctChoice = numberChoices.find(({ label }) => label === "5 cm");
+      assert.ok(wrongChoice && correctChoice);
+      const retry = await handleRoundAction(store, scheduledGame, {
+        ...numberIdentity, action: "check", choiceId: wrongChoice.id,
+      });
+      assert.deepEqual(retry, { status: 200, body: { status: "retry", accuracy: 20, message: "Too low" } });
+      const settledChoice = await handleRoundAction(store, scheduledGame, {
+        ...numberIdentity, action: "check", choiceId: correctChoice.id,
+      });
+      assert.equal("result" in settledChoice.body && settledChoice.body.result?.accuracy, 100);
+      assert.deepEqual(await handleRoundAction(store, scheduledGame, {
+        ...numberIdentity, action: "check", guess: "99",
+      }), settledChoice);
     } finally {
       clock.mock.restore();
     }

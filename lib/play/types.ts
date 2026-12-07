@@ -14,8 +14,8 @@ export type PlayGame = {
 export type Source = { label: string; url: string };
 
 export type AnswerConfig =
-  | { type: "title"; answer: string; aliases: string[] }
-  | { type: "number"; target: number; unit: string; min: number; max: number }
+  | { type: "title"; answer: string; aliases: string[]; distractors?: string[] }
+  | { type: "number"; target: number; unit: string; min: number; max: number; distractors?: number[] }
   | { type: "boolean"; answer: boolean };
 
 export type QuestionVersion = {
@@ -29,6 +29,8 @@ export type QuestionVersion = {
   sources: Source[];
 };
 
+export type PublicChoice = { id: string; label: string };
+
 export type PublicRound = {
   id: string;
   questionId: string;
@@ -36,6 +38,7 @@ export type PublicRound = {
   prompt: string;
   answerType: AnswerType;
   unit?: string;
+  choices?: PublicChoice[];
 };
 
 export type PlayResult = {
