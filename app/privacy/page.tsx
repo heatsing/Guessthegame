@@ -15,15 +15,20 @@ export default function PrivacyPage() {
     <StaticPage
       path="/privacy"
       title="Privacy policy"
-      updated="2026-12-05"
+      updated="2026-12-08"
       lead={`This policy covers how ${site.name} saves your place in a game and uses pseudonymous round records.`}
     >
       <h2>Playing and restoring a round</h2>
       <p>
-        You can play without an account. The game creates a random session ID
-        and uses your browser’s session storage to save your current round,
-        draft input, hints, and any result so you can continue in the same tab.
-        If browser storage is unavailable, a reload may start a fresh round.
+        You can play without an account. Daily and practice clue games use a
+        random session ID and browser session storage to save the current round,
+        draft input, hints, and results in the same tab. If browser storage is
+        unavailable, a reload may start a fresh round.
+      </p>
+      <p>
+        Continuous challenges check your word or fictional password in the
+        current tab. Your input stays in the page’s memory and clears when you
+        refresh. Use a made-up code in Guess the Password.
       </p>
 
       <h2>Server-side round data</h2>
@@ -44,7 +49,7 @@ export default function PrivacyPage() {
       <p>
         Cloudflare hosts the site and processes incoming requests. It may use
         cookies or record request information for operation and security.
-        The games use session storage for tab restore.
+        Games with tab restore use session storage.
       </p>
       <p>
         Closing the tab normally ends its saved session. Clearing site data in

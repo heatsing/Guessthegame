@@ -382,3 +382,25 @@
   .goldButton:hover,
   .gameCard:hover { transform: none; }
 }
+
+.continuous { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
+.longCard {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .4rem; padding: .75rem 1rem; min-height: 8rem;
+  border: var(--home-line); border-radius: 1.06rem; background: #ece3ff;
+  box-shadow: 0 4px 0 var(--home-ink);
+}
+.longCard:last-child { background: #d9f1ff; }
+.longCard strong { display: block; font: clamp(1.36rem, 2.18vw, 1.84rem)/1.08 var(--home-display); }
+.longCard div > span { display: block; margin-top: .35rem; font-size: 1rem; }
+.longCard:hover,.longCard:focus-visible { box-shadow: 0 6px 0 var(--home-ink); }
+.rolo,.wordArt { position: relative; flex: 0 0 42%; }
+.wordArt { display: flex; align-items: center; min-height: 5rem; }
+.longCard:is(:hover,:focus-visible) .rolo { transform: rotate(-4deg); }
+@media(max-width: 51rem) { .continuous { grid-template-columns: 1fr; } }
+@media(max-width: 33rem) {
+  .longCard { padding: .7rem; min-height: 7rem; }
+  .longCard div > span { font-size: .92rem; }
+  .rolo,.wordArt { flex-basis: 34%; }
+}
+@media(prefers-reduced-motion: reduce) { .longCard:is(:hover,:focus-visible) .rolo { transform: none; } }

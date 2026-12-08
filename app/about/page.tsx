@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { StaticPage } from "@/components/StaticPage";
-import { colorGame } from "@/lib/home-games";
+import { colorGame, passwordGame } from "@/lib/home-games";
 import { pageMetadata } from "@/lib/legal/metadata";
 import { playGames } from "@/lib/play/games";
 import { site } from "@/lib/site";
@@ -26,11 +26,18 @@ export default function AboutPage() {
           <li key={game.slug}>
             <Link href={`/${game.slug}`}>{game.name}</Link>
             <p>{game.description}</p>
+            {game.slug === "guess-the-word" && (
+              <Link href="/guess-the-word?mode=continuous">Play the continuous word challenge</Link>
+            )}
           </li>
         ))}
         <li>
           <Link href={`/${colorGame.slug}`}>{colorGame.name}</Link>
           <p>{colorGame.description}</p>
+        </li>
+        <li>
+          <Link href={`/${passwordGame.slug}`}>{passwordGame.name}</Link>
+          <p>{passwordGame.description}</p>
         </li>
       </ul>
 

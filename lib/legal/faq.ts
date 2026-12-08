@@ -27,7 +27,7 @@ export const HOW_TO_PLAY_FAQS: readonly HowToPlayFaq[] = [
   {
     question: "Can I continue after refreshing?",
     answer:
-      "With browser storage enabled, refresh the same game and filters in the same tab to restore your current round, including the hints and any result you saw.",
+      "With browser storage enabled, refresh a daily or practice clue game with the same filters in the same tab to restore your round. Refreshing a continuous challenge starts a new attempt with an empty answer.",
   },
   {
     question: "Do I need JavaScript?",

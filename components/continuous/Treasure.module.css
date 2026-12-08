@@ -1,0 +1,40 @@
+.art { display: block; height: auto; width: 100%; overflow: visible; pointer-events: none; }
+.tail, .head, .eyes, .twinkle, .chest, .clasp, .look, .gem, .lid, .ping {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tail { transform-origin: 94% 70%; animation: swish 2.7s ease-in-out infinite; }
+.eyes { animation: blink 4.2s infinite; }
+.head { transform-origin: 50% 95%; animation: bob 3s infinite ease-in-out; }
+.twinkle { animation: glint 2.2s ease-in-out infinite alternate; }
+.art > g:nth-child(even) .twinkle { animation-delay: -1.7s; }
+.look { transition: transform .22s; }
+.happy, .frown, .prize, .bounty, .gem, .ping { opacity: 0; }
+.art[data-mood="curious"] .look { transform: translate(-4px, 5px); }
+.art[data-mood="curious"] .clasp { animation: jiggle .52s ease-in-out; }
+.art[data-mood="curious"] .ping { opacity: 1; stroke: #9048bf; }
+.art[data-mood="oops"] .smile { opacity: 0; }
+.art[data-mood="oops"] .frown { opacity: 1; }
+.art[data-mood="oops"] .chest { animation: jiggle .48s ease-in-out; }
+.art[data-mood="oops"] .ping { opacity: 1; stroke: #e15556; }
+.art[data-mood="open"] .head { animation: hooray .67s ease-out; }
+.art[data-mood="open"] .eyes, .art[data-mood="open"] .clasp { opacity: 0; }
+.art[data-mood="open"] .happy, .art[data-mood="open"] .prize,
+.art[data-mood="open"] .bounty, .art[data-mood="open"] .gem { opacity: 1; }
+.art[data-mood="open"] .lid { transform: translateY(-25px) rotate(-6deg); transition: transform .34s ease-out; }
+.art[data-mood="open"] .gem { animation: treasure .63s cubic-bezier(.23,.88,.42,1.28) both; }
+.art[data-mood="open"] .prize { animation: glint .6s infinite alternate; }
+@keyframes swish { 50% { transform: rotate(9deg); } }
+@keyframes blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.07); } }
+@keyframes bob { 50% { transform: translateY(-3px) rotate(-3deg); } }
+@keyframes glint { from { opacity: .44; } to { opacity: 1; } }
+@keyframes jiggle { 20%, 60% { transform: translateX(4px) rotate(4deg); } 40%, 80% { transform: translateX(-4px) rotate(-4deg); } }
+@keyframes hooray { 35% { transform: translateY(-16px) rotate(6deg); } 70% { transform: translateY(2px); } }
+@keyframes treasure { 0% { transform: translateY(70px) scale(.2); opacity: 0; } 100% { transform: translateY(-12px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .art[data-mood] :is(.tail, .head, .eyes, .twinkle, .prize, .chest, .clasp, .look, .gem, .lid) {
+    animation: none;
+    transition: none;
+  }
+  .art[data-mood="open"] .gem { transform: translateY(-12px); }
+}

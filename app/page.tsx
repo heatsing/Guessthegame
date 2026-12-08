@@ -4,6 +4,7 @@ import { Fredoka, Lilita_One } from "next/font/google";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { Treasure } from "@/components/continuous/Treasure";
 import { Brand } from "@/components/Brand";
 import { GuideArt } from "@/components/home/GuideArt";
 import { HomeGameArt } from "@/components/home/HomeGameArt";
@@ -11,7 +12,7 @@ import { HomeHeroArt } from "@/components/home/HomeHeroArt";
 import { HomePuzzles } from "@/components/home/HomePuzzles";
 import { blogPath, posts } from "@/lib/blog";
 import { dailyRoundLimit } from "@/lib/daily";
-import { featuredGame, colorGame } from "@/lib/home-games";
+import { featuredGame, colorGame, passwordGame } from "@/lib/home-games";
 import { legalNav } from "@/lib/legal/nav";
 import { playGames } from "@/lib/play/games";
 import { loadPuzzlePreview } from "@/lib/play/service";
@@ -47,7 +48,7 @@ export default async function Home() {
   await connection();
   const [quick, movie] = await Promise.all([loadPuzzlePreview("yes-or-no"), loadPuzzlePreview("guess-the-movie")]);
   const year = new Date().getUTCFullYear();
-  const games = [...playGames, colorGame];
+  const games = [...playGames, colorGame, passwordGame];
   const randomGame = games[randomInt(games.length)];
   const featureColor = featuredGame.slug === colorGame.slug;
 
@@ -99,6 +100,24 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className={styles.puzzles} aria-labelledby="continuous-games">
+          <div className={styles.sectionHead}>
+            <h2 id="continuous-games">Continuous challenges</h2>
+          </div>
+          <div className={styles.continuous}>
+            <Link href="/guess-the-password" className={styles.longCard} prefetch={false}>
+              <div><strong>{passwordGame.name}</strong><span>One password. 35 rules.</span></div>
+              <div className={styles.rolo}><Treasure /></div>
+              <span className={styles.cardArrow}><Arrow /></span>
+            </Link>
+            <Link href="/guess-the-word?mode=continuous" className={styles.longCard} prefetch={false}>
+              <div><strong>Guess the Word</strong><span>One word. Two meanings.</span></div>
+              <div className={styles.wordArt}><HomeGameArt slug="guess-the-word" /></div>
+              <span className={styles.cardArrow}><Arrow /></span>
+            </Link>
+          </div>
         </section>
 
         <section className={styles.puzzles} aria-labelledby="puzzles-title">

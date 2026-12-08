@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
 import { StaticPage } from "@/components/StaticPage";
-import { colorGame } from "@/lib/home-games";
+import { colorGame, passwordGame } from "@/lib/home-games";
 import { HOW_TO_PLAY_FAQS, howToPlayFaqJsonLd } from "@/lib/legal/faq";
 import { pageMetadata } from "@/lib/legal/metadata";
 import { playGames } from "@/lib/play/games";
@@ -34,6 +34,16 @@ export default function HowToPlayPage() {
         <section>
           <h3><Link href={`/${colorGame.slug}`}>{colorGame.name}</Link></h3>
           <p>{colorGame.rule}</p>
+        </section>
+
+        <h2>Continuous challenges</h2>
+        <section>
+          <h3><Link href={`/${passwordGame.slug}`}>{passwordGame.name}</Link></h3>
+          <p>{passwordGame.rule}</p>
+        </section>
+        <section>
+          <h3><Link href="/guess-the-word?mode=continuous">Guess the Word · Continuous</Link></h3>
+          <p>Edit one word as new clues appear. Every earlier clue must still hold, and the word must fit two meanings. Play as many times as you like.</p>
         </section>
 
         <h2>Frequently asked questions</h2>

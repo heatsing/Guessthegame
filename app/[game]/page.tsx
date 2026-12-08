@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { ContinuousPage } from "@/components/continuous/ContinuousPage";
 import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GamePlayer } from "@/components/play/GamePlayer";
@@ -43,6 +44,9 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
   await connection();
 
   const { topic, difficulty, mode } = await searchParams;
+  if (config.slug === "guess-the-word" && mode === "continuous") {
+    return <ContinuousPage game="word" />;
+  }
   const daily = mode === "daily" ? dailyDate() : undefined;
   const selection = {
     topic: typeof topic === "string" && /^[a-z0-9-]{1,80}$/.test(topic) ? topic : undefined,
@@ -79,6 +83,11 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
             roundLimit={daily && dailyCount ? dailyCount : undefined}
           />
 
+          {config.slug === "guess-the-word" && (
+            <Link className={styles.rulesLink} href="/guess-the-word?mode=continuous">
+              Try continuous mode →
+            </Link>
+          )}
           <div className={styles.playTools}>
             <details className={styles.questionFilters} open={Boolean(selection.topic || selection.difficulty)}>
               <summary>Question filters</summary>

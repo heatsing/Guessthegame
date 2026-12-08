@@ -15,7 +15,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:play": "tsx scripts/play-grading.test.ts && tsx scripts/play-title-identifiers.test.ts && tsx scripts/play-reasoning.test.ts && tsx scripts/play-store.test.ts && tsx scripts/play-editorial.test.ts",
-    "test": "npm run test:play && tsx scripts/color.test.ts && tsx scripts/legal-pages.test.ts && tsx scripts/seo.test.ts"
+    "test": "npm run test:play && tsx scripts/color.test.ts && tsx scripts/continuous.test.ts && tsx scripts/legal-pages.test.ts && tsx scripts/seo.test.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.6",
