@@ -34,7 +34,7 @@ assert.equal(absoluteUrl("guess-the-book", origin), origin + "/guess-the-book");
 assert.equal(buildRobots(origin).sitemap, origin + "/sitemap.xml");
 
 const home = pageMetadata("/", homeTitle, homeDescription, { absoluteTitle: true });
-assert.deepEqual(home.title, { absolute: "Online Guessing Games | Guess the Game" });
+assert.deepEqual(home.title, { absolute: "Daily Online Guessing Games | Guess the Game" });
 assert.match(home.description ?? "", /written clues/);
 assert.equal(home.alternates?.canonical, "/");
 assert.deepEqual(home.robots, { index: true, follow: true });

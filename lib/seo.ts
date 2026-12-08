@@ -12,7 +12,7 @@ export const SITEMAP_STATIC_PATHS = [
   "/blog",
 ] as const;
 
-export const homeTitle = `Online Guessing Games | ${site.name}`;
+export const homeTitle = `Daily Online Guessing Games | ${site.name}`;
 export const homeDescription =
   "Play free daily guessing games. Match colors with Pip, guess movies, books, words, and plants from written clues, estimate sizes, or solve yes-or-no puzzles.";
 
