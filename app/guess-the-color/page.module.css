@@ -29,7 +29,7 @@
 }
 
 .header nav > a:last-child,
-.rules a {
+.guideLinks a {
   font-weight: 650;
   text-underline-offset: 4px;
 }
@@ -42,27 +42,78 @@
   padding: 8px 0 56px;
 }
 
-.rules {
-  padding: 28px 0 0;
-  max-width: 66ch;
+.guide {
+  max-width: 74ch;
+  margin: clamp(2rem, 5vw, 3.5rem) auto 0;
+  padding-top: clamp(1.5rem, 4vw, 2.5rem);
+  border-top: 1px solid #d9d1be;
   color: #51445a;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
-.rules h2 {
-  font-size: 1.25rem;
+.guide > section + section {
+  margin-top: clamp(1.65rem, 4vw, 2.5rem);
+}
+
+.guide h2 {
+  margin-bottom: 0.55rem;
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
   font-weight: 750;
   color: var(--color-ink);
+  line-height: 1.25;
 }
 
-.rules ol {
-  margin: 10px 0 14px;
+.guide p + p {
+  margin-top: 0.7rem;
+}
+
+.guide ol {
+  margin-top: 0.7rem;
   padding-inline-start: 1.35rem;
   list-style: decimal;
 }
 
-.rules li + li {
+.guide li + li {
   margin-top: 5px;
+}
+
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0.9rem 0;
+}
+
+.sliders > div {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #dfd6e8;
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.guide dt {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.guide dd {
+  margin-top: 0.15rem;
+}
+
+.questions > div + div {
+  margin-top: 0.8rem;
+}
+
+.guideLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.3rem;
+  margin-top: 1.5rem;
+  color: #5a3281;
+}
+
+.guideLinks a {
+  text-decoration: underline;
 }
 
 @media (max-width: 450px) {
@@ -72,5 +123,9 @@
 
   .header nav {
     min-height: 64px;
+  }
+
+  .sliders {
+    grid-template-columns: 1fr;
   }
 }
