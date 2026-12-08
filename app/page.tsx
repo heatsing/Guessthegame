@@ -97,6 +97,9 @@ export default async function Home() {
                   <span className={styles.cardHeading}><strong>{name}</strong><span className={styles.cardArrow}><Arrow /></span></span>
                   <HomeGameArt slug={slug} />
                 </Link>
+                <Link href={`/${slug}`} prefetch={false} className={styles.practiceLink} aria-label={`Practice ${name}`}>
+                  Practice
+                </Link>
               </li>
             ))}
           </ul>
