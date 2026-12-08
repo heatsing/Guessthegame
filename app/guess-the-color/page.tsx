@@ -6,6 +6,7 @@ import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ColorPlayer } from "@/components/color/ColorPlayer";
 import { colorChallengeDate } from "@/lib/color/challenge";
+import { hsl } from "@/lib/color/model";
 import { pageMetadata } from "@/lib/seo";
 
 import styles from "./page.module.css";
@@ -18,6 +19,25 @@ export const metadata = pageMetadata(
 );
 
 export const viewport: Viewport = { themeColor: "#faf6e9" };
+
+const practiceColors = [
+  {
+    title: "Match the teal leaf",
+    leaf: { hue: 166, saturation: 33, lightness: 60 },
+    guess: { hue: 166, saturation: 79, lightness: 60 },
+    leafDescription: "A muted teal swatch",
+    guessDescription: "A vivid teal swatch",
+    explanation: "Lower Saturation. Both swatches have the same hue and lightness settings. Lowering saturation brings Pip’s teal closer to the leaf’s softer shade.",
+  },
+  {
+    title: "Match the orange leaf",
+    leaf: { hue: 27, saturation: 70, lightness: 65 },
+    guess: { hue: 27, saturation: 70, lightness: 41 },
+    leafDescription: "A light orange swatch",
+    guessDescription: "A dark orange swatch",
+    explanation: "Raise Lightness. Pip already has the right hue and saturation. Move Lightness up until the orange looks as light as the leaf.",
+  },
+];
 
 export default async function GuessTheColorPage() {
   await connection();
@@ -70,11 +90,47 @@ export default async function GuessTheColorPage() {
           </section>
 
           <section>
+            <h2>How to remember a color in three seconds</h2>
+            <p>Give the shade a short label while the leaf is visible. Start with a color family, then add the detail that makes it distinctive. For example, “muted yellow-green” gives you a direction on the hue wheel and reminds you to lower saturation. A familiar shade such as sea glass or ripe peach can also give you a starting point.</p>
+            <p>After you check your match, compare the result swatches and name the biggest difference. If Pip kept landing too dark, try judging lightness earlier on the next stage. Change one slider at a time so you can see what each adjustment does.</p>
+          </section>
+
+          <section>
+            <h2>Practice comparing two colors</h2>
+            <p>Look at each pair and decide which slider would bring Pip closer to the target. Open the explanation to check your reasoning.</p>
+            <div className={styles.practice}>
+              {practiceColors.map(({ title, leaf, guess, leafDescription, guessDescription, explanation }) => (
+                <div className={styles.exercise} key={title}>
+                  <h3>{title}</h3>
+                  <div className={styles.swatches}>
+                    <figure>
+                      <span className={styles.swatch} style={{ backgroundColor: hsl(leaf) }} role="img" aria-label={leafDescription} />
+                      <figcaption>Target leaf</figcaption>
+                    </figure>
+                    <figure>
+                      <span className={styles.swatch} style={{ backgroundColor: hsl(guess) }} role="img" aria-label={guessDescription} />
+                      <figcaption>Pip’s guess</figcaption>
+                    </figure>
+                  </div>
+                  <details>
+                    <summary>Which slider should I move?</summary>
+                    <p>{explanation}</p>
+                  </details>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section>
             <h2>Common questions</h2>
             <dl className={styles.questions}>
               <div>
                 <dt>When does the daily color challenge reset?</dt>
                 <dd>A new challenge starts at midnight UTC−6. Reload the page after the reset to start the new set.</dd>
+              </div>
+              <div>
+                <dt>Does everyone get the same colors?</dt>
+                <dd>Yes. The seven target colors are set by the challenge date, so players on the same daily challenge can compare stage scores.</dd>
               </div>
               <div>
                 <dt>Can I play with a keyboard or on a phone?</dt>

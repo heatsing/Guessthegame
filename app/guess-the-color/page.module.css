@@ -100,6 +100,49 @@
   margin-top: 0.15rem;
 }
 
+.practice,
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.practice {
+  margin-top: 0.85rem;
+}
+
+.exercise {
+  padding: 0.85rem;
+  border: 1px solid #dfd6e8;
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.exercise h3 {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.swatches {
+  margin: 0.7rem 0 0.4rem;
+  font-size: 0.875rem;
+}
+
+.swatch {
+  display: block;
+  min-height: 2.7rem;
+  margin-bottom: 0.2rem;
+  border: 1px solid #30213e33;
+  border-radius: 0.4rem;
+}
+
+.exercise summary {
+  padding-block: 0.35rem;
+  color: #5a3281;
+  font-weight: 650;
+  cursor: pointer;
+}
+
 .questions > div + div {
   margin-top: 0.8rem;
 }
@@ -125,7 +168,8 @@
     min-height: 64px;
   }
 
-  .sliders {
+  .sliders,
+  .practice {
     grid-template-columns: 1fr;
   }
 }
