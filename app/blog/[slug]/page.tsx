@@ -9,11 +9,7 @@ import { site } from "@/lib/site";
 import { articles, puzzleCount, type Diagram, type Puzzle } from "../articles";
 import styles from "../blog.module.css";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return posts.map(({ slug }) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 
 function findPost(slug: string) {
   return posts.find((post) => post.slug === slug) ?? notFound();
