@@ -1,0 +1,68 @@
+[
+  "A cowboy goes missing. His friends have to get him back. You’ve got *Toy Story* in about two seconds, and now you’re stuck on the one part of the title you have to guess. Which number goes at the end?",
+  "Here’s the fastest way to **guess a movie from its plot** when two titles feel right. Pick one detail and ask what would have to change for the other title to work. If you can swap the detail without changing the story, keep looking.",
+  {
+    "heading": "What’s the cowboy worth?"
+  },
+  "Suppose the clue adds that a collector needs the cowboy to complete a set. The other toys in the set have been waiting in storage. With him, they could all end up on display in Japan.",
+  "For a second, forget the rescue. What does the cowboy stand to gain by staying? A place in a museum, safe from the wear and tear of being somebody’s favorite toy. Now you’ve got the choice Woody faces in *Toy Story 2*.",
+  {
+    "figure": "Where are the toys headed?",
+    "items": [
+      "The same cowboy",
+      "Woody is separated from Andy.",
+      "A collector’s set",
+      "A museum in Japan needs the missing cowboy.",
+      "A box of donations",
+      "A day care center takes in the toys."
+    ],
+    "caption": "The museum points to Toy Story 2. The day care center points to Toy Story 3."
+  },
+  "The word “collector” is useful even if you’ve forgotten Japan. Try dropping that guy into *Toy Story 3*. You’d have to explain why he’s hanging around a day care center trying to complete a vintage set. You’re doing an awful lot of rewriting to save a guess.",
+  {
+    "heading": "Six movie plot clues to try"
+  },
+  "Give yourself a point for the title and a bonus point if you can name the detail that clinched it before you open the answer. Fair warning, the last couple give away parts of the plot.",
+  {
+    "prompt": "A man goes on assignment to cover a small-town weather tradition. The next morning he’s still on assignment, and the radio hosts are telling the very same joke.",
+    "hint": "The man does the weather on TV. The town has another forecaster with four legs.",
+    "answer": "Groundhog Day",
+    "reason": "Plenty of characters get stuck in time loops. The job that takes Phil Connors to Punxsutawney puts him there for the annual groundhog forecast. The repeated broadcast tells him the day has reset."
+  },
+  {
+    "prompt": "A young man gets credit for fixing a pot of soup. Soon the best cook in the kitchen is steering him by the hair.",
+    "hint": "There’s a practical reason he wears such a tall chef’s hat.",
+    "answer": "Ratatouille",
+    "reason": "The soup starts the partnership. Pulling Linguini’s hair is how Remy, the rat under his hat, can direct a human cook without being seen."
+  },
+  {
+    "prompt": "A homeowner finally makes his long-planned trip to South America. A knock at the door comes as a shock because the entire house is already airborne.",
+    "hint": "The visitor still needs a badge for helping an older person.",
+    "answer": "Up",
+    "reason": "The knock is the giveaway. Carl has taken off with his house suspended from balloons, and Russell is stranded on the porch. A passenger in a plane wouldn’t pose quite the same problem."
+  },
+  {
+    "prompt": "A teenager manages to keep his future parents from meeting the way they’re supposed to. In a family photo, his brother starts disappearing.",
+    "hint": "He needs a school dance to go well. He also needs lightning to strike on schedule.",
+    "answer": "Back to the Future",
+    "reason": "Marty has interrupted his parents’ first meeting in 1955. The fading photograph shows what’s at stake for the kids they might never have. The clock tower gives him a way home."
+  },
+  {
+    "prompt": "A boy needs a guitar for a talent show. He takes one from a mausoleum and suddenly the living people around him can’t see him.",
+    "hint": "His relatives make shoes and have a strict family rule about music.",
+    "answer": "Coco",
+    "reason": "Miguel’s family ban explains why he needs an instrument. Taking Ernesto de la Cruz’s guitar on the Day of the Dead explains why his deceased relatives can see him when the crowd can’t."
+  },
+  {
+    "prompt": "A lonely worker has been stacking cubes for centuries. The small thing he saves in an old boot could put him out of a job.",
+    "hint": "His visitor has been sent to look for signs that Earth can support life again.",
+    "answer": "WALL-E",
+    "reason": "He’s compacting trash on an abandoned Earth. The sprout in the boot gives EVE evidence that people could return. That connects a tiny gardening detail to a planet full of garbage."
+  },
+  {
+    "heading": "The clue you’d give a friend"
+  },
+  "Go back to the second puzzle. How far could you cut it down and still get the movie? “A cook in Paris” would make a lousy question. “A cook with a steering wheel made of hair” might get a laugh and a correct answer before you finish reading it.",
+  "That’s a useful trick mid-round. Pretend a friend has just texted you the wrong movie. What’s the shortest reply that would get them to switch? If your reply is “But what about the boot?” you already know which part of the clue to trust.",
+  "When you play, save a hint for a specific question, like where the toys end up. If the game asks for a release year, follow the format in the prompt. Otherwise, give the movie title a shot while the scene is still in your head."
+]

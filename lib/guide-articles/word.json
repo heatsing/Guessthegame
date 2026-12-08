@@ -1,0 +1,72 @@
+[
+  "The word you want is right there. You can picture the thing. You can use it in a sentence, provided somebody else is willing to supply the most important part of the sentence.",
+  "“Could I ___ your charger for a minute?”",
+  "If *borrow* came to mind, try the same scene from the other side of the table. Your friend says, “Sure, I can ___ you mine.” The charger moves in exactly the same direction. The verb changes to *lend*.",
+  "To **find a word from its definition**, give the missing word a job in a sentence. Then change one detail, like who’s speaking or how long something lasts. The word that stops working tells you what the definition was getting at.",
+  {
+    "heading": "One charger, two verbs"
+  },
+  {
+    "figure": "Who has the charger?",
+    "items": [
+      "Sam owns it",
+      "I can lend you my charger.",
+      "Jo needs it",
+      "Can I borrow your charger?"
+    ],
+    "caption": "The charger travels from Sam to Jo. Lend describes Sam’s part. Borrow describes Jo’s."
+  },
+  "This beats trying to remember which verb goes with “give temporarily” when you’re halfway through a round and both words sound strange. You know what you’d say to a friend at 3% battery.",
+  "The same trick works with nouns and adjectives. Picture a car that’s stopped outside a store. It’s *stationary*. Picture what the store sells. If you see envelopes and writing paper, that’s *stationery*. A single vowel is a lot easier to remember when one of the words has a parking space.",
+  {
+    "heading": "The tiny detail that breaks a tie"
+  },
+  "Say you’re waiting in line at a coffee shop. The people behind you start discussing the surprise party they’ve planned for you. Oops.",
+  "You **overhear** them. You didn’t set out to learn anything. Now imagine that you recognize your name, slip into the booth behind them, and sit very still so you can listen in secret. You’ve decided to **eavesdrop**.",
+  "Both scenes involve a conversation meant for somebody else. The difference is what you meant to do. If the clue includes “by accident,” keep those two words together when you read it a second time.",
+  {
+    "heading": "Six words to guess from context"
+  },
+  "Each blank takes one English word. The hint gives you a letter clue or a second use of the word. There’s a little spelling trap in the middle.",
+  {
+    "prompt": "Verb. To take a quick look. “Without breaking stride, I turned my head to ___ at the scoreboard.”",
+    "hint": "Six letters. It starts with G and rhymes with “dance” in much of the US.",
+    "answer": "Glance",
+    "reason": "A glance can happen in the middle of a stride. “Stare” would suggest a longer look, and “glimpse” as a verb usually takes the thing you saw directly. You’d glimpse the scoreboard or glance at it."
+  },
+  {
+    "prompt": "Noun. A passage between rows of seats. “I always book a seat on the ___ so I can stretch my legs.”",
+    "hint": "Five letters. It sounds like a small island.",
+    "answer": "Aisle",
+    "reason": "An isle is surrounded by water. The aisle is where the flight attendant rolls the cart. The extra A makes a useful reminder if you picture an airplane."
+  },
+  {
+    "prompt": "Noun. A remark that expresses admiration. “When she asked for a second slice, I took it as a ___.”",
+    "hint": "Ten letters. The vowel after the L is the same one you use to refer to yourself.",
+    "answer": "Compliment",
+    "reason": "The baker takes the request as praise. A complement is something that goes well with something else. A scoop of vanilla ice cream might be a nice complement to that slice of pie."
+  },
+  {
+    "prompt": "Noun. A recommendation about what to do. “My uncle gave me one piece of ___ before my first shift.”",
+    "hint": "Six letters. The last sound is an S, even though the word ends in E.",
+    "answer": "Advice",
+    "reason": "“A piece of” sets you up for the noun. Change the sentence to “My uncle will advise me” and you need the verb, with an S in the spelling and a Z sound at the end."
+  },
+  {
+    "prompt": "One word, two meanings. It can be the outer covering of a tree or the sharp sound that wakes the neighbors when a dog spots a squirrel.",
+    "hint": "Four letters. Change the first letter of “park.”",
+    "answer": "Bark",
+    "reason": "“Rind” gets you close to an outer covering and “yelp” gives you a dog sound. Bark can do both jobs without changing a single letter."
+  },
+  {
+    "prompt": "One word, two meanings. A pitcher wants to throw one past a batter. A bowler wants to knock down all ten pins with one ball to get one.",
+    "hint": "Six letters. The same word can mean a work stoppage.",
+    "answer": "Strike",
+    "reason": "In baseball a swing and a miss earns the pitcher a strike. In bowling a strike clears the full rack on the first ball of a frame. Both blanks need the same noun."
+  },
+  {
+    "heading": "When a second meaning shows up"
+  },
+  "The last two puzzles are good practice for continuous mode. Keep your first guess around long enough to see which rule eliminates it. If the new clue is about bowling, “pitch” has to go, even if you loved it a second ago.",
+  "Got the right meaning but the wrong letter total? Count repeated letters separately. With A worth 1 and Z worth 26, the two O’s in BOOK contribute 30 all by themselves. Add B and K and you get 43. It’s surprisingly easy to lose 15 points by counting what you see as a pair."
+]

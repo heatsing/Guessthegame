@@ -1,0 +1,63 @@
+[
+  "You remember a boy in a barrel. You’re pretty sure there was a ship. You could probably draw the barrel, right down to the metal bands around it, but the title of the book is gone.",
+  "What was he doing in there?",
+  "That’s the question to ask when you’re trying to **find a book by its plot**. Take the clearest image you have and remember what somebody learned, lost, or decided because of it. A ship with a barrel is scenery. A boy in a barrel who discovers that the ship’s cook is planning a mutiny has a story to tell.",
+  {
+    "heading": "What Jim heard in the dark"
+  },
+  "In Robert Louis Stevenson’s *Treasure Island*, Jim Hawkins wants an apple. He climbs into a nearly empty barrel, settles in, and hears a voice he recognizes. Long John Silver is talking. By the time Jim can get away, he knows just how dangerous some of his shipmates are.",
+  "It’s a lovely bit of luck for a kid who wanted a snack. It’s also a handy way to turn a vague memory into a book clue.",
+  {
+    "figure": "How a snack turns into a plot clue",
+    "items": [
+      "The object",
+      "An almost empty apple barrel on a ship.",
+      "The accident",
+      "Jim is hidden when the cook starts talking.",
+      "The discovery",
+      "Some of the crew plan to take over the ship."
+    ],
+    "caption": "If you can remember only two things, pair the hiding place with the secret."
+  },
+  "If you’re looking up a half-remembered book outside the game, try typing *boy overhears mutiny apple barrel* into a search box. Leave out the cover color. You and your best friend could have read the same novel in completely different jackets.",
+  {
+    "heading": "Five books with one very memorable scene"
+  },
+  "Try the description first. Each hint adds a second memory from the same book, so you can still play if you’ve forgotten a character’s name.",
+  {
+    "prompt": "A brother and sister arrange for a boy to come help on their farm. The man goes to the station and finds a talkative redheaded girl waiting for him. She’s thrilled about the ride home.",
+    "hint": "Later, he goes to considerable trouble to get her a dress with puffed sleeves.",
+    "answer": "Anne of Green Gables",
+    "reason": "Matthew Cuthbert meets Anne Shirley at the station. The mix-up brings her to Green Gables, and the sleeves show how closely Matthew has been paying attention to what she wants. That first arrival places you at the start of the series."
+  },
+  {
+    "prompt": "A girl sees a small patch of freshly turned soil near a robin. She uncovers a rusty key. Now she has the opposite of the usual problem. Where’s the door?",
+    "hint": "A gust of wind moves some ivy growing against a wall on a Yorkshire estate.",
+    "answer": "The Secret Garden",
+    "reason": "Mary Lennox finds the buried key before she spots the way into the garden. The order matters. The robin gets her looking at the ground, and the wind helps her see what the ivy hides."
+  },
+  {
+    "prompt": "Four sisters need money so their mother can travel to their sick father. One comes home with $25. Everyone wants to know where she got it until she takes off her hat.",
+    "hint": "The sister who made the sale also writes plays for the others to perform.",
+    "answer": "Little Women",
+    "reason": "Jo March sold her hair. The hat conceals the cost of her contribution, which is why that small gesture identifies the scene better than a general clue about a family short on money."
+  },
+  {
+    "prompt": "A boy gets stuck with a Saturday chore. By the end of the day, other kids have paid him for the privilege of doing it. One hands over an apple.",
+    "hint": "The job involves a brush, a bucket, and a fence that gets several coats.",
+    "answer": "The Adventures of Tom Sawyer",
+    "reason": "Tom makes whitewashing look like a rare opportunity. Ben Rogers gives up his apple for a turn. Huck Finn belongs to the same world, but this particular sales pitch is Tom’s."
+  },
+  {
+    "prompt": "A traveler thinks he’s lost a bet by arriving home too late. While arranging a wedding, his servant learns that the two men have the wrong day of the week.",
+    "hint": "They’ve been moving east, making each of their days a little shorter.",
+    "answer": "Around the World in Eighty Days",
+    "reason": "Phileas Fogg has gained a day on his trip around the globe. That calendar surprise gives him time to get back to the Reform Club. Some English editions shorten the first word to “Round.”"
+  },
+  {
+    "heading": "When you know the character and still miss the title"
+  },
+  "Anne Shirley is a perfectly good answer to “Who’s waiting at the station?” It’s a frustrating answer to “Which book is this?” If all you can remember is the character, try placing the scene at the beginning or end of that person’s time in a particular place.",
+  "Take the train station again. The girl hasn’t seen the farm yet. Matthew hasn’t even met her. Any sequel that opens with Anne already settled in Avonlea would have to tell that scene as a memory. You’ve got a solid reason to try the first book.",
+  "One last trick for readers who saw the movie, too. Replace the actor’s face with whatever’s in their hands. A key, a paintbrush, a hat. Then tell yourself what happens when they put it down or take it off. Sometimes the title comes back halfway through the sentence."
+]

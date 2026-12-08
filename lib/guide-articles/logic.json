@@ -1,0 +1,69 @@
+[
+  "Three rubber ducks are racing down a gutter after a rainstorm. Pip finishes ahead of Dot. Pip also finishes ahead of Gus. Nobody ties.",
+  "Does Dot have to finish last?",
+  "If you pictured Pip, Gus, Dot, you probably have a very clear image of Dot bringing up the rear. Hang on to that picture. Now let Dot and Gus trade places.",
+  "That second race is a **counterexample**. It follows every rule in the puzzle and makes the proposed conclusion false. One such example is enough to answer “No” when a question asks whether something *must* happen.",
+  {
+    "heading": "Run the race twice"
+  },
+  {
+    "figure": "Two legal finishes",
+    "items": [
+      "Pip",
+      "Gus",
+      "Dot",
+      "Pip",
+      "Dot",
+      "Gus"
+    ],
+    "caption": "Pip wins both races. Dot finishes last only in the first one."
+  },
+  "Read the two facts aloud as you check each row. Is Pip ahead of Dot? Yes. Is Pip ahead of Gus? Yes. The puzzle never told us how Dot and Gus did against each other.",
+  "There’s a sneaky wrong way to get the right answer here. You could write down Dot, Pip, Gus and point out that Dot won. You’d get the “No” right, but you’d owe Pip an apology. That order breaks the very first rule.",
+  "**A counterexample has two jobs.** Keep every fact true. Make the claim you’re testing false.",
+  {
+    "heading": "One extra sentence flips the answer"
+  },
+  "Run the same race with one new fact. Gus finishes ahead of Dot.",
+  "Can Dot still escape last place? To finish second or better, Dot would need to beat at least one other duck. Pip beat her. So did Gus. There’s nobody left to beat.",
+  "That’s a reason to answer “Yes.” Getting tired of rearranging ducks wouldn’t be one. If you can explain why every escape route is closed, you’ve got a proof.",
+  {
+    "heading": "Five yes-or-no logic puzzles"
+  },
+  "Try saying your reason in one breath before you check the answer. For a “No,” describe a situation that could actually happen under the rules. For a “Yes,” say what would go wrong if the claim were false.",
+  {
+    "prompt": "Every dog in the costume contest is wearing a bandana. Scout is wearing a bandana. Must Scout be entered in the contest?",
+    "hint": "Take a walk past the contest on the sidewalk.",
+    "answer": "No",
+    "reason": "Scout can be a neighborhood dog walking past in a bandana. All the contestants can still be wearing theirs. The rule tells you what contestants wear. It leaves everyone else free to dress up, too."
+  },
+  {
+    "prompt": "A drawer holds only green and purple socks. You pull out three individual socks without putting any back. Must at least two be the same color?",
+    "hint": "Give the first two socks different colors. What can the third one be?",
+    "answer": "Yes",
+    "reason": "If the first two match, you’re done. If they differ, you’ve used both colors. Whichever color comes out next has already appeared. The question only promises a color match, so sizes don’t matter."
+  },
+  {
+    "prompt": "Every slice of pizza on a tray has mushrooms or olives or both. At least one slice has mushrooms. At least one has olives. Must a slice have both?",
+    "hint": "Try making the smallest tray you can that keeps the toppings apart.",
+    "answer": "No",
+    "reason": "Put two slices on the tray. Give one just mushrooms and the other just olives. Every slice qualifies and both toppings appear. Allowing both on a slice doesn’t require anyone to order it that way."
+  },
+  {
+    "prompt": "A two-digit whole number has digits that add up to 10. Must the number be even?",
+    "hint": "Choose the ones digit first. Can you give it an odd one?",
+    "answer": "No",
+    "reason": "37 works. Its digits add to 10, and its last digit makes it odd. Even a long list of examples like 28, 46, 64, and 82 can’t undo that one example."
+  },
+  {
+    "prompt": "Exactly one of two boxes holds a prize. A note on the red box says the prize is in the blue box. A note on the blue box says both boxes are empty. Exactly one note is true. Must the prize be in the blue box?",
+    "hint": "One of the notes contradicts a fact you were given before you read either note.",
+    "answer": "Yes",
+    "reason": "The blue box’s note has to be false because there’s a prize somewhere. That leaves the red box’s note as the single true statement. It puts the prize in the blue box."
+  },
+  {
+    "heading": "What if the question says “could”?"
+  },
+  "Back at the gutter, drop the extra fact about Gus. **Could Dot finish last?** Sure. The first race shows how. **Must Dot finish last?** No. The second race gets her out of it.",
+  "Two questions, one word apart, with opposite answers. On your next round, read that tiny word before you start moving anybody around. Then try to win the argument for the other side. Dot would appreciate it."
+]

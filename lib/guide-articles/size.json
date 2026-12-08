@@ -1,0 +1,59 @@
+[
+  "You have four 4-by-6 photos and 20 inches of wall between a window and a bookcase. Can you hang the photos in a row with an inch between each pair?",
+  "Hang them vertically and you’ll have an inch to spare. Turn them sideways and you’ll need another seven inches of wall. Same four photos. Same three gaps. One little quarter turn.",
+  "That’s the first thing to check when you **estimate size without a ruler**. Find an object with a known measurement, line up the edge that runs in the direction you care about, and count how many times it fits. Deal with empty space separately.",
+  {
+    "heading": "Why the fourth photo doesn’t get a gap"
+  },
+  "Start at the left edge of the first print. Trace the row with your finger and say what you cross. Photo, gap, photo, gap, photo, gap, photo. Stop. You’ve reached the right edge.",
+  {
+    "figure": "Four portrait prints on the wall",
+    "items": [
+      "4 in",
+      "4 in",
+      "4 in",
+      "4 in"
+    ],
+    "caption": "Each gap is 1 inch. Four 4-inch widths plus three gaps come to 19 inches."
+  },
+  "In landscape orientation each print takes up 6 inches across. Four of those take 24 inches before you leave any space. Put the three gaps back in and you get 27 inches. If you caught the problem at 24, you could’ve stopped there. The question was whether they’d fit.",
+  "For a straight row of separate objects, there’s **one fewer inside gap than there are objects**. You get a different count when there’s room at both ends, or when you bend the row into a loop. We’ll try both in a minute.",
+  {
+    "heading": "A decent ruler might be sitting in your printer"
+  },
+  "A sheet of US Letter paper measures **8½ by 11 inches**. To estimate the width of a desk, lay the long edge along the front. Mark the endpoint with a fingertip and slide the paper over. Start the next length exactly where the last one ended.",
+  "Say you get four full lengths and a bit left over. Before guessing at the bit, you know the desk is between 44 and 55 inches wide. If the last piece looks about half a sheet long, call it 49½ inches. For a quick mental estimate, 50 will do.",
+  "What if your sheet came from a sketch pad? Check the label. A perfectly ordinary-looking piece of paper can be the wrong size for this trick. And in a photo, a coffee mug close to the camera can make the desk behind it look ridiculously small. Pick a reference sitting right next to the edge you want to measure.",
+  {
+    "heading": "Try these before you reach for a calculator"
+  },
+  {
+    "prompt": "A café has a 36-inch ledge. Three signs are each 10 inches wide. There’s a 1-inch gap between signs. Center the whole display. How much bare ledge is left at each end?",
+    "hint": "A pair of inside gaps comes out of your spare space before you divide it up.",
+    "answer": "2 inches",
+    "reason": "The signs use 30 inches and the gaps use 2. That leaves 4 inches for the two outside margins. An answer of 4 gets the leftover space right but gives all of it to one end."
+  },
+  {
+    "prompt": "You’re making a bracelet with eight beads. Each takes up 9 mm along the cord. There’s one 2 mm spacer between every neighboring pair, including the last bead and the first. How much cord do the beads and spacers cover?",
+    "hint": "Run a finger around the loop. Each bead has a spacer immediately after it.",
+    "answer": "88 mm",
+    "reason": "There are eight spacers around the closed loop. The beads cover 72 mm and the spacers cover 16 mm. Ignore any extra cord you’d need for a knot."
+  },
+  {
+    "prompt": "A strip of wrapping paper is three and a half US Letter sheets long, measured along their short edges. Is that closer to 2 feet or 3 feet?",
+    "hint": "The short edge is 8½ inches. The halfway point between your choices is 30 inches.",
+    "answer": "2 feet, just barely",
+    "reason": "Three widths give you 25½ inches and half a width adds 4¼. At 29¾ inches you’re only a quarter inch below the midpoint. Rounding too early could make this look like a tie."
+  },
+  {
+    "prompt": "A photo shows a 12 cm pencil lying along a box. Five pencil lengths would be a little short. Six would stick out. Which estimate makes sense for the box length in meters, 0.56, 0.66, or 6.6?",
+    "hint": "Work out both limits in centimeters first.",
+    "answer": "0.66 meters",
+    "reason": "The box is longer than 60 cm and shorter than 72 cm. Only 66 cm is in that interval. The decimal point does most of the work here."
+  },
+  {
+    "heading": "How close is close enough?"
+  },
+  "In Guess the Size, the standard rule is an error of **less than 20%** of the reference value. For a target of 50 inches, 20% is 10 inches. A guess of 41 is inside the range. A guess of 40 lands exactly on the boundary and misses. Follow any more specific instructions in the question.",
+  "If a guess comes back “Too low,” leave the number alone for a second. Did you measure the short edge of a landscape print? Forget the two end margins? Enter feet when the box asked for inches? Fixing the picture in your head beats inching your guess up one digit at a time."
+]
