@@ -1,0 +1,49 @@
+name: Check D1 connection
+on:
+  workflow_dispatch:
+  push:
+    branches: [ops/d1-connectivity-check]
+    paths: ['.github/workflows/check-d1.yml']
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the question bank with a read-only query
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+          import sys
+          import urllib.error
+          import urllib.request
+
+          account = os.environ["CF_ACCOUNT"].strip()
+          token = os.environ["CF_TOKEN"].strip()
+          if not re.fullmatch(r"[a-fA-F0-9]{32}", account) or not token:
+              sys.exit("Check the two Actions repository secrets and the account ID format.")
+
+          database = "a54da7c8-85a8-4ae4-a679-6dd149e2ff69"
+          endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/query"
+          sql = "SELECT count(*) AS matched FROM sqlite_master WHERE type='table' AND name IN ('questions','question_revisions')"
+          request = urllib.request.Request(endpoint, data=json.dumps({"sql": sql}).encode(),
+              headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  result = json.load(response)
+          except urllib.error.HTTPError as error:
+              sys.exit(f"Cloudflare rejected the D1 query (HTTP {error.code}).")
+          except (OSError, ValueError):
+              sys.exit("Could not read the Cloudflare D1 response.")
+          statements = result.get("result") or []
+          if not (result.get("success") and len(statements) == 1 and statements[0].get("success")
+                  and statements[0].get("results") == [{"matched": 2}]):
+              sys.exit("Could not verify the expected question bank schema.")
+          print("Verified D1 connectivity and both question bank tables.")
