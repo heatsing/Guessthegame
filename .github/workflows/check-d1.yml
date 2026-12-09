@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Verify the question bank with a read-only query
         env:
-          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: python
         run: |
@@ -27,8 +27,11 @@ jobs:
 
           account = os.environ["CF_ACCOUNT"].strip()
           token = os.environ["CF_TOKEN"].strip()
-          if not re.fullmatch(r"[a-fA-F0-9]{32}", account) or not token:
-              sys.exit("Check the two Actions repository secrets and the account ID format.")
+          missing = [name for name, value in (("CLOUDFLARE_ACCOUNT_ID", account), ("CLOUDFLARE_API_TOKEN", token)) if not value]
+          if missing:
+              sys.exit("Unavailable to this job: " + ", ".join(missing))
+          if not re.fullmatch(r"[a-fA-F0-9]{32}", account):
+              sys.exit("The configured account ID must contain 32 hexadecimal characters.")
 
           database = "a54da7c8-85a8-4ae4-a679-6dd149e2ff69"
           endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/query"
