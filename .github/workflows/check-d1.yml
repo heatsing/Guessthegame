@@ -42,6 +42,19 @@ jobs:
               with urllib.request.urlopen(request, timeout=30) as response:
                   result = json.load(response)
           except urllib.error.HTTPError as error:
+              if error.code in (401, 403):
+                  if "..." in token or "…" in token:
+                      sys.exit("Token check: the secret contains an abbreviated display value.")
+                  verify = urllib.request.Request("https://api.cloudflare.com/client/v4/user/tokens/verify",
+                      headers={"Authorization": f"Bearer {token}"})
+                  try:
+                      with urllib.request.urlopen(verify, timeout=15) as response:
+                          token_info = json.load(response)
+                  except urllib.error.HTTPError as auth_error:
+                      sys.exit(f"Token check: user token verification returned HTTP {auth_error.code}; D1 HTTP {error.code}.")
+                  if (token_info.get("result") or {}).get("status") == "active":
+                      sys.exit(f"Token check: user token is active; D1 access returned HTTP {error.code}.")
+                  sys.exit("Token check: Cloudflare did not confirm an active user token.")
               sys.exit(f"Cloudflare rejected the D1 query (HTTP {error.code}).")
           except (OSError, ValueError):
               sys.exit("Could not read the Cloudflare D1 response.")
