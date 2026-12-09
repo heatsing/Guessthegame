@@ -14,7 +14,7 @@ import styles from "./page.module.css";
 export const metadata = pageMetadata(
   "/guess-the-color",
   "Guess the Color: Daily Color Memory Game | Guess the Game",
-  "Memorize a leaf for three seconds and change Pip’s color to match. Play seven free color-matching stages with a new challenge every day.",
+  "Memorize a leaf for three seconds and change Pip’s color to match. Play four free color-matching stages with a new challenge every day.",
   { absoluteTitle: true },
 );
 
@@ -56,7 +56,7 @@ export default async function GuessTheColorPage() {
         <article className={styles.guide} aria-labelledby="color-rules">
           <section>
             <h2 id="color-rules">How to play Guess the Color</h2>
-            <p>Guess the Color is a free daily color memory game. You get three seconds to study a leaf, then use color sliders to recreate the shade on Pip the chameleon. The seven stages start with one slider at a time and build up to mixing a color with all three.</p>
+            <p>Guess the Color is a free daily color memory game. You get three seconds to study a leaf, then use color sliders to recreate the shade on Pip the chameleon. The four stages start with one slider at a time and finish by combining hue and saturation.</p>
             <ol>
               <li>Select <strong>Show the leaf for 3 seconds</strong>. Notice its color family, how vivid it looks, and how light or dark it is.</li>
               <li>When the leaf disappears, adjust the available sliders. Pip changes color as you move them, and you can take your time with the match.</li>
@@ -80,13 +80,13 @@ export default async function GuessTheColorPage() {
                 <dd>Moves the shade toward black or white. Use it when Pip has the right hue but looks too dark or pale.</dd>
               </div>
             </dl>
-            <p>When a stage gives you several sliders, start with hue and then adjust lightness and saturation. If you remember a pale teal, get Pip to the blue-green part of the wheel first. Then lighten the shade and lower saturation if it still looks too vivid.</p>
+            <p>On the final stage, set the hue first. If a teal leaf looked muted, move toward blue-green, then lower the saturation.</p>
           </section>
 
           <section>
-            <h2>How the seven stages work</h2>
-            <p>Stages 1–3 give you one slider each, in the order hue, saturation, and lightness. Stage 4 combines hue and saturation. Stage 5 combines hue and lightness. The final two stages let you adjust all three. If a slider is missing, the game has already matched that setting to the leaf.</p>
-            <p>Each stage earns up to <strong>100 points</strong>, for a daily total of <strong>700</strong>. The game compares the red, green, and blue values of Pip and the leaf. The closer the two colors, the higher the score. An exact match earns 100 points, and any score lets you continue.</p>
+            <h2>How the four stages work</h2>
+            <p>Stages 1–3 give you one slider each, in the order hue, saturation, and lightness. Stage 4 combines hue and saturation. If a slider is missing, the game has already matched that setting to the leaf.</p>
+            <p>Each stage earns up to <strong>100 points</strong>, for a daily total of <strong>400</strong>. The game compares the red, green, and blue values of Pip and the leaf. The closer the two colors, the higher the score. An exact match earns 100 points, and any score lets you continue.</p>
           </section>
 
           <section>
@@ -130,7 +130,7 @@ export default async function GuessTheColorPage() {
               </div>
               <div>
                 <dt>Does everyone get the same colors?</dt>
-                <dd>Yes. The seven target colors are set by the challenge date, so players on the same daily challenge can compare stage scores.</dd>
+                <dd>Yes. The four target colors are set by the challenge date, so players on the same daily challenge can compare stage scores.</dd>
               </div>
               <div>
                 <dt>Can I play with a keyboard or on a phone?</dt>

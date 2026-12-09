@@ -30,8 +30,8 @@ for (let stage = 1; stage <= COLOR_STAGES; ++stage) {
   }
 }
 assert.equal(palette.size, COLOR_STAGES);
-assert.equal(COLOR_STAGES, 7);
-assert.deepEqual(colorStage(6).controls.map(({ key }) => key), ["hue", "saturation", "lightness"]);
+assert.equal(COLOR_STAGES, 4);
+assert.deepEqual(colorStage(4).controls.map(({ key }) => key), ["hue", "saturation"]);
 
 async function call(data: object) {
   return POST(new Request("https://example.com/api/color", {
@@ -59,7 +59,7 @@ async function testRequests() {
     assert.equal(future.status, 409);
     assert.deepEqual(Object.keys(await future.json()), ["message"]);
   }
-  assert.equal((await call({ action: "start", date, stage: 8 })).status, 400);
+  assert.equal((await call({ action: "start", date, stage: 5 })).status, 400);
   assert.equal((await call({ action: "check", date, stage: 1, guess: { hue: 360, saturation: 60, lightness: 60 } })).status, 400);
 }
 
