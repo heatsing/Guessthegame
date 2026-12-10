@@ -1,9 +1,11 @@
 export const dailyRoundLimit = 7;
 
-const dayOffsetMilliseconds = 6 * 60 * 60 * 1000;
+const hour = 60 * 60 * 1000;
 
-export function dailyDate(now = new Date()) {
-  return new Date(now.getTime() - dayOffsetMilliseconds).toISOString().slice(0, 10);
+export function dailyDate(now = new Date(), gameSlug = "guess-the-color") {
+  // Size and plant keep their existing UTC−6 schedule.
+  const offsetHours = gameSlug === "guess-the-size" || gameSlug === "guess-the-plant" ? -6 : 8;
+  return new Date(now.getTime() + offsetHours * hour).toISOString().slice(0, 10);
 }
 
 export function dailyOrderSeed(date: string) {

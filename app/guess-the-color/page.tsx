@@ -126,7 +126,7 @@ export default async function GuessTheColorPage() {
             <dl className={styles.questions}>
               <div>
                 <dt>When does the daily color challenge reset?</dt>
-                <dd>A new challenge starts at midnight UTC−6. Reload the page after the reset to start the new set.</dd>
+                <dd>A new challenge starts at midnight Beijing time (UTC+8). Reload the page after the reset to start the new set.</dd>
               </div>
               <div>
                 <dt>Does everyone get the same colors?</dt>

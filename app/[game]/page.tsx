@@ -47,7 +47,7 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
   if (config.slug === "guess-the-word" && mode === "continuous") {
     return <ContinuousPage game="word" />;
   }
-  const daily = mode === "daily" ? dailyDate() : undefined;
+  const daily = mode === "daily" ? dailyDate(new Date(), config.slug) : undefined;
   const selection = {
     topic: typeof topic === "string" && /^[a-z0-9-]{1,80}$/.test(topic) ? topic : undefined,
     difficulty: typeof difficulty === "string" && difficulties.includes(difficulty) ? difficulty : undefined,

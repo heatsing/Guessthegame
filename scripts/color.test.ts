@@ -3,9 +3,20 @@ import assert from "node:assert/strict";
 import { POST } from "../app/api/color/route";
 import { checkColor, colorChallengeDate, colorView } from "../lib/color/challenge";
 import { COLOR_STAGES, colorStage } from "../lib/color/model";
+import { dailyDate } from "../lib/daily";
 
-const beforeReset = new Date("2026-12-08T05:59:59.999Z");
-const atReset = new Date("2026-12-08T06:00:00.000Z");
+const beforeReset = new Date("2026-12-07T15:59:59.999Z");
+const atReset = new Date("2026-12-07T16:00:00.000Z");
+for (const slug of ["guess-the-movie", "guess-the-book", "guess-the-word", "yes-or-no"]) {
+  assert.equal(dailyDate(beforeReset, slug), "2026-12-07");
+  assert.equal(dailyDate(atReset, slug), "2026-12-08");
+  assert.equal(dailyDate(new Date("2026-12-31T16:00:00Z"), slug), "2027-01-01");
+}
+for (const slug of ["guess-the-size", "guess-the-plant"]) {
+  assert.equal(dailyDate(atReset, slug), "2026-12-07");
+  assert.equal(dailyDate(new Date("2026-12-08T05:59:59.999Z"), slug), "2026-12-07");
+  assert.equal(dailyDate(new Date("2026-12-08T06:00:00.000Z"), slug), "2026-12-08");
+}
 assert.equal(colorChallengeDate(beforeReset), "2026-12-07");
 assert.equal(colorChallengeDate(atReset), "2026-12-08");
 
