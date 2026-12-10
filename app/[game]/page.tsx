@@ -8,7 +8,8 @@ import { ContinuousPage } from "@/components/continuous/ContinuousPage";
 import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GamePlayer } from "@/components/play/GamePlayer";
-import { dailyDate } from "@/lib/daily";
+import { DailyReset } from "@/components/DailyReset";
+import { dailyDate, isDailyClueGame } from "@/lib/daily";
 import { gameGuides } from "@/lib/play/game-guides";
 import { findPlayGame, playGames } from "@/lib/play/games";
 import { loadGame } from "@/lib/play/service";
@@ -72,6 +73,7 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
 
       <main className={styles.main}>
         <section className={styles.play} id="play" aria-labelledby="game-title" tabIndex={-1}>
+          {daily && isDailyClueGame(config.slug) && <DailyReset day={daily} />}
           <GamePlayer
             key={JSON.stringify([config.slug, storageScope, selection.topic, selection.difficulty])}
             gameName={config.name}

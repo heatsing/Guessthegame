@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
+import { DailyReset } from "@/components/DailyReset";
 import { ColorPlayer } from "@/components/color/ColorPlayer";
 import { colorChallengeDate } from "@/lib/color/challenge";
 import { hsl } from "@/lib/color/model";
@@ -52,6 +53,7 @@ export default async function GuessTheColorPage() {
         </nav>
       </header>
       <main className={styles.main}>
+        <DailyReset day={date} />
         <ColorPlayer date={date} key={date} />
         <article className={styles.guide} aria-labelledby="color-rules">
           <section>
@@ -126,7 +128,7 @@ export default async function GuessTheColorPage() {
             <dl className={styles.questions}>
               <div>
                 <dt>When does the daily color challenge reset?</dt>
-                <dd>A new challenge starts at midnight Beijing time (UTC+8). Reload the page after the reset to start the new set.</dd>
+                <dd>A new challenge starts at midnight Beijing time (UTC+8). Return to this tab after the reset to start the new set.</dd>
               </div>
               <div>
                 <dt>Does everyone get the same colors?</dt>

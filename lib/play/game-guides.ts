@@ -95,7 +95,7 @@ export const gameGuides = {
     steps: [
       "Read the definition and sentence. Check the part of speech and any requested spelling or word form.",
       "Choose each letter in order or type the whole word. You can use your keyboard for either mode.",
-      "A wrong balloon leaves correct letters in place. Finish the word or score above 80% with a typed guess to continue.",
+      "A wrong balloon leaves correct letters in place. Finish the word or score above 80% with a typed guess. Match the letter count when the clue specifies one.",
     ],
     example: {
       prompt: "Noun. An old writing surface reused after its first text was rubbed away. The scholar noticed fragments of earlier writing beneath the newer text on the ____. What is the word?",

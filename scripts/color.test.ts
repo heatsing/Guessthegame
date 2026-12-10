@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { POST } from "../app/api/color/route";
 import { checkColor, colorChallengeDate, colorView } from "../lib/color/challenge";
 import { COLOR_STAGES, colorStage } from "../lib/color/model";
-import { dailyDate } from "../lib/daily";
+import { dailyDate, nextBeijingReset } from "../lib/daily";
 
 const beforeReset = new Date("2026-12-07T15:59:59.999Z");
 const atReset = new Date("2026-12-07T16:00:00.000Z");
@@ -19,6 +19,9 @@ for (const slug of ["guess-the-size", "guess-the-plant"]) {
 }
 assert.equal(colorChallengeDate(beforeReset), "2026-12-07");
 assert.equal(colorChallengeDate(atReset), "2026-12-08");
+
+assert.equal(nextBeijingReset("2026-12-07"), atReset.getTime());
+assert.equal(nextBeijingReset("2026-12-31"), Date.parse("2027-01-01T00:00:00+08:00"));
 
 const day = colorChallengeDate(atReset);
 const palette = new Set<number>();

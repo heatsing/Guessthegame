@@ -1,5 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
+import { dailyRoundLimit, isDailyClueGame } from "../daily";
 import { STATISTICS_SQL, type GameStatistics } from "./statistics";
 import type { AnswerConfig, PlayResult, PrivateRound, Source, SpellingProgress } from "./types";
 
@@ -49,6 +50,7 @@ type SelectionOptions = {
   difficulty?: string;
   prefetch?: boolean;
   dailySeed?: number;
+  afterDailyQuestion?: { id: string; revision: number };
 };
 
 const availableQuestions = `
@@ -126,11 +128,40 @@ export class QuestionStore {
       difficulty,
       prefetch = false,
       dailySeed,
+      afterDailyQuestion,
     }: SelectionOptions = {},
   ): Promise<PrivateRound | null> {
     const roundId = crypto.randomUUID();
     const now = Date.now();
     const select = this.db.prepare(selectRound).bind(gameSlug, roundId);
+    // Bound the date-seeded pool BEFORE accounting for history. Only a
+    // server-loaded predecessor can advance the cursor, never a client list.
+    if (dailySeed !== undefined && isDailyClueGame(gameSlug)) {
+      const insert = this.db.prepare(`
+        INSERT INTO game_rounds (
+          id, question_id, question_revision, session_id, created_at, activated_at
+        )
+        WITH candidates AS (
+          SELECT q.id, v.revision, ((q.rowid * ?) + ?) % 2147483647 AS position
+          ${availableQuestions}
+          ORDER BY position, q.id LIMIT ${dailyRoundLimit}
+        ), ordered AS (
+          SELECT id, revision,
+            lag(id) OVER slot AS previous_id,
+            lag(revision) OVER slot AS previous_revision
+          FROM candidates WINDOW slot AS (ORDER BY position, id)
+        )
+        SELECT ?, id, revision, ?, ?, ? FROM ordered
+        WHERE previous_id IS ? AND previous_revision IS ?
+      `).bind(
+        dailySeed, dailySeed % 65521 * 32743,
+        gameSlug, now, topic ?? null, topic ?? null, difficulty ?? null, difficulty ?? null,
+        roundId, sessionId ?? null, now, sessionId && !prefetch ? now : null,
+        afterDailyQuestion?.id ?? null, afterDailyQuestion?.revision ?? null,
+      );
+      const [, selected] = await this.db.batch<RoundRow>([insert, select]);
+      return selected.results[0] ? unpackRound(selected.results[0]) : null;
+    }
     const insert = this.db
       .prepare(`
         INSERT INTO game_rounds (
