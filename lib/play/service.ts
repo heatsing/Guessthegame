@@ -91,7 +91,7 @@ export async function loadNextRound(
   gameSlug: string,
   { roundId, sessionId, daily, ...selection }: RoundRequest & NonNullable<Parameters<QuestionStore["startRound"]>[1]> & { daily?: string },
 ) {
-  if (daily && daily !== dailyDate()) {
+  if (daily && daily !== dailyDate(new Date(), gameSlug)) {
     return { status: 410, body: { code: "expired", message: "This daily set has ended. Refresh for today’s questions." } };
   }
   const previous = await store.getRound(gameSlug, roundId);

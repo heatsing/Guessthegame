@@ -15,9 +15,9 @@ const neutralPip = { hue: 93, saturation: 47, lightness: 56 };
 function savedScores(key: string) {
   try {
     const scores: unknown = JSON.parse(sessionStorage.getItem(key) ?? "[]");
-    if (Array.isArray(scores) && scores.length <= COLOR_STAGES && scores.every((score) => (
+    if (Array.isArray(scores) && scores.every((score) => (
       Number.isInteger(score) && score >= 0 && score <= 100
-    ))) return scores as number[];
+    ))) return scores.slice(0, COLOR_STAGES) as number[];
   } catch {
     // A private browsing session can disable storage while the game still plays.
   }
@@ -226,7 +226,7 @@ export function ColorPlayer({ date }: { date: string }) {
         {phase === "finished" && (
           <div className={styles.finished}>
             <p><strong>{total} / {COLOR_STAGES * 100}</strong> points</p>
-            <p>Come back tomorrow for seven new leaves.</p>
+            <p>Come back tomorrow for four new leaves.</p>
             <Link href="/#games">Explore more guessing games</Link>
           </div>
         )}

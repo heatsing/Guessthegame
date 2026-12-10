@@ -17,9 +17,6 @@ const stages = [
   { prompt: "Match how vivid or muted the leaf looked.", controls: ["saturation"] },
   { prompt: "Match how light or dark the leaf looked.", controls: ["lightness"] },
   { prompt: "Mix the hue and saturation.", controls: ["hue", "saturation"] },
-  { prompt: "Mix the hue and lightness.", controls: ["hue", "lightness"] },
-  { prompt: "This time, all three sliders are yours!", controls: ["hue", "saturation", "lightness"] },
-  { prompt: "One last leaf. Fine-tune all three sliders.", controls: ["hue", "saturation", "lightness"] },
 ] as const satisfies { prompt: string; controls: readonly (keyof Color)[] }[];
 
 export const COLOR_STAGES = stages.length;
