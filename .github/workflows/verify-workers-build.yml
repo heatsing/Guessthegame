@@ -1,0 +1,26 @@
+name: Verify Workers build
+on:
+  push:
+    branches: [ops/verify-workers-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npx --no-install opennextjs-cloudflare build
+        if: success() || failure()
+      - run: npx --no-install wrangler deploy --dry-run --outdir /tmp/worker-check
+        if: success() || failure()
