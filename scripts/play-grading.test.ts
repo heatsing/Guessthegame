@@ -18,6 +18,18 @@ function question(answerConfig: AnswerConfig, gameSlug = "sample-game"): Questio
   };
 }
 
+const countedWord = {
+  ...question({ type: "title", answer: "sample", aliases: ["example"] }, "guess-the-word"),
+  prompt: "Noun, 6 letters. Test fixture.",
+};
+for (const guess of ["samples", "sampl", "Sampl!"]) {
+  assert.equal(gradeAnswer(countedWord, guess, 0).status, "retry");
+}
+for (const guess of [" SAMPLE ", "example", "sampla"]) {
+  assert.equal(gradeAnswer(countedWord, guess, 0).status, "settled");
+}
+assert.equal(gradeAnswer({ ...countedWord, prompt: "Noun." }, "samples", 0).status, "settled");
+
 const title = question({ type: "title", answer: "The Hobbit", aliases: [] });
 const exact = gradeAnswer(title, "  THE  HOBBIT ", 0);
 assert.equal(exact.status === "settled" && exact.result.outcome, "correct");

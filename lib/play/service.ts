@@ -1,4 +1,4 @@
-import { dailyDate, dailyOrderSeed, dailyRoundLimit } from "../daily";
+import { dailyDate, dailyOrderSeed, dailyRoundLimit, isDailyClueGame } from "../daily";
 import { gradeChoice, publicChoices } from "./choices";
 import { gradeAnswer, revealTitle, withResultAccuracy } from "./grading";
 import { canAdvanceAfter } from "./result";
@@ -97,6 +97,10 @@ export async function loadNextRound(
   const previous = await store.getRound(gameSlug, roundId);
   if (!previous || previous.sessionId !== sessionId) return { status: 410, body: expired };
 
+  if (daily && isDailyClueGame(gameSlug) && dailyDate(new Date(previous.createdAt), gameSlug) !== daily) {
+    return { status: 410, body: expired };
+  }
+
   const result = previous.result && withResultAccuracy(previous.question, previous.result);
   if (!canAdvanceAfter(result)) {
     const message = previous.question.answerConfig.type === "number"
@@ -108,6 +112,7 @@ export async function loadNextRound(
   const recentQuestionIds = [previous.question.questionId, ...(selection.recentQuestionIds ?? [])];
   const next = await store.startRound(gameSlug, {
     ...selection, recentQuestionIds, sessionId, dailySeed: daily ? dailyOrderSeed(daily) : undefined,
+    afterDailyQuestion: daily ? { id: previous.question.questionId, revision: previous.question.revision } : undefined,
   });
   return next
     ? { status: 200, body: { round: toPublicRound(next) } }

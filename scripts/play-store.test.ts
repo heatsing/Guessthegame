@@ -4,6 +4,7 @@ import { mock } from "node:test";
 
 import { getPlatformProxy } from "wrangler";
 
+import { dailyDate, dailyOrderSeed } from "../lib/daily";
 import { QuestionStore } from "../lib/play/store";
 import { handleRoundAction, loadNextRound, toPublicRound, type RoundAction } from "../lib/play/service";
 import type { PlayResult, PublicChoice } from "../lib/play/types";
@@ -349,6 +350,56 @@ async function testStore() {
       assert.equal((await loadNextRound(store, scheduledGame, toleranceIdentity)).status, 200);
     } finally {
       clock.mock.restore();
+    }
+
+    // Each game has more candidates than slots. History supplied by
+    // the browser must neither change the order nor unlock an eighth.
+    const day = dailyDate();
+    const dailySeed = dailyOrderSeed(day);
+    for (const slug of [game, bookGame, wordGame, logicGame]) {
+      await db.prepare("INSERT INTO topics VALUES (?, 'bounded', 'Bounded')").bind(slug).run();
+      for (let i = 0; i < 9; i++) {
+        const id = slug + "-fixture-" + i;
+        await db.batch([
+          db.prepare(`INSERT INTO questions (id, game_slug, question_key, topic_slug, status, published_revision, updated_at)
+            VALUES (?, ?, ?, 'bounded', 'published', 1, 1)`).bind(id, slug, id),
+          db.prepare(`INSERT INTO question_revisions (question_id, revision, prompt, hints_json, answer_config_json, explanation, sources_json, created_at)
+            VALUES (?, 1, 'Fixture', '[]', ?, 'Test', '[]', 1)`).bind(id, JSON.stringify(
+              slug === logicGame ? { type: "boolean", answer: true } : { type: "title", answer: id, aliases: [] },
+            )),
+        ]);
+      }
+      const opts = { topic: "bounded", dailySeed, sessionId: session };
+      const one = await store.startRound(slug, opts);
+      assert.ok(one);
+      const firstId = one.question.questionId;
+      assert.equal((await store.startRound(slug, { ...opts, recentQuestionIds: [firstId] }))?.question.questionId, firstId);
+      assert.equal(await store.startRound(slug, { ...opts, afterDailyQuestion: { id: firstId, revision: 2 } }), null);
+      const seen = new Set<string>();
+      let current = one;
+      for (let i = 1; i <= 7; i++) {
+        const id = current.question.questionId;
+        seen.add(id);
+        const req = { roundId: current.id, sessionId: session };
+        const graded = await handleRoundAction(store, slug, {
+          ...req, action: "check", revision: 1, guess: slug === logicGame ? true : id,
+        });
+        assert.equal(graded.status, 200);
+        const response = await loadNextRound(store, slug, { ...req, daily: day, topic: "bounded", recentQuestionIds: [] });
+        if (i === 7) {
+          assert.equal(response.status, 404);
+          break;
+        }
+        assert.ok("round" in response.body && response.body.round);
+        const nextRound = await store.getRound(slug, response.body.round.id);
+        assert.ok(nextRound);
+        current = nextRound;
+      }
+      assert.equal(seen.size, 7);
+      await db.prepare("UPDATE game_rounds SET created_at = created_at - 86400000 WHERE id = ?").bind(one.id).run();
+      assert.equal((await loadNextRound(store, slug, {
+        sessionId: session, roundId: one.id, daily: day, topic: "bounded",
+      })).status, 410);
     }
 
     console.log("D1 scheduled pool selection, concurrent settlements, activity statistics, and pinned revisions passed.");

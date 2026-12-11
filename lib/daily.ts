@@ -12,3 +12,12 @@ export function dailyOrderSeed(date: string) {
   const day = Number(date.replaceAll("-", ""));
   return (Math.imul(day ^ (day >>> 15), 0x5bd1e995) >>> 0) % 2147483647 || 1;
 }
+
+export function isDailyClueGame(slug: string) {
+  return ["guess-the-movie", "guess-the-book", "guess-the-word", "yes-or-no"].includes(slug);
+}
+
+// The date comes from the server. Do not use the browser's local timezone.
+export function nextBeijingReset(day: string) {
+  return Date.parse(day + "T00:00:00+08:00") + 24 * hour;
+}

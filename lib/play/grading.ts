@@ -7,7 +7,7 @@ export type Grade =
   | PlayRetry
   | { status: "settled"; result: PlayResult };
 
-export type GradeQuestion = Pick<QuestionVersion, "answerConfig" | "explanation" | "gameSlug" | "sources">;
+export type GradeQuestion = Pick<QuestionVersion, "answerConfig" | "explanation" | "gameSlug" | "sources"> & { prompt?: string };
 
 export function normalizeTitle(value: string): string {
   return value
@@ -118,6 +118,14 @@ export function gradeAnswer(
         return { status: "invalid", message: "Enter an answer before checking." };
       }
       const { accuracy, message } = titleAccuracy(guess, answerConfig.answer, answerConfig.aliases, question.gameSlug);
+      // A declared letter count is a constraint even when a longer or
+      // shorter word would pass the ordinary similarity threshold.
+      if (question.gameSlug === "guess-the-word" && accuracy < 100) {
+        const count = question.prompt?.match(/^(?:US |UK )?[a-z]+,\s*(\d+) letters?\./i)?.[1];
+        if (count && normalizeTitle(guess).match(/\p{L}/gu)?.length !== Number(count)) {
+          return { status: "retry", accuracy: Math.min(accuracy, PASS_ACCURACY), message: "Check the letter count." };
+        }
+      }
       if (accuracy <= PASS_ACCURACY) return { status: "retry", accuracy, ...(message && { message }) };
       const art = approvedResultArt(question);
       return {
