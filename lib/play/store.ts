@@ -20,7 +20,7 @@ type Statement = {
   run(): Promise<StatementResult<unknown>>;
 };
 
-type PlayDatabase = {
+export type PlayDatabase = {
   prepare(sql: string): Statement;
   batch<T>(statements: Statement[]): Promise<StatementResult<T>[]>;
 };

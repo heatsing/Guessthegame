@@ -15,7 +15,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv --include-runtime false cloudflare-env.d.ts",
     "start": "next start",
     "lint": "eslint",
-    "test:play": "node --import tsx scripts/play-grading.test.ts && node --import tsx scripts/play-title-identifiers.test.ts && node --import tsx scripts/play-reasoning.test.ts && node --import tsx scripts/play-store.test.ts && node --import tsx scripts/play-editorial.test.ts && node --import tsx scripts/daily-validation.test.ts && node --import tsx scripts/daily-editions.test.ts",
+    "test:play": "node --import tsx scripts/play-grading.test.ts && node --import tsx scripts/play-title-identifiers.test.ts && node --import tsx scripts/play-reasoning.test.ts && node --import tsx scripts/play-store.test.ts && node --import tsx scripts/play-editorial.test.ts && node --import tsx scripts/daily-validation.test.ts && node --import tsx scripts/daily-editions.test.ts && node --import tsx scripts/daily-ingest.test.ts",
     "test": "npm run test:play && node --import tsx scripts/color.test.ts && node --import tsx scripts/continuous.test.ts && node --import tsx scripts/legal-pages.test.ts && node --import tsx scripts/seo.test.ts"
   },
   "dependencies": {
