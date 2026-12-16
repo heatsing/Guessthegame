@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 
 import { POST } from "../app/api/color/route";
 import { checkColor, colorChallengeDate, colorView } from "../lib/color/challenge";
@@ -55,6 +56,31 @@ async function call(data: object) {
   }));
 }
 
+// Give OpenNext an isolated D1 binding. No Wrangler session or remote reads.
+const releases = new Map<string, string | null>();
+const database = {
+  prepare(sql: string) {
+    return {
+      async first() {
+        assert.match(sql, /sqlite_master/);
+        return releases.size > 0 ? { present: 1 } : null;
+      },
+      bind(date: string) {
+        return {
+          async first() {
+            return releases.has(date) ? { color_hash: releases.get(date) } : null;
+          },
+        };
+      },
+    };
+  },
+};
+
+function paletteHash(date: string) {
+  const targets = Array.from({ length: COLOR_STAGES }, (_, i) => colorView(date, i + 1).leaf);
+  return createHash("sha256").update(JSON.stringify(targets)).digest("hex");
+}
+
 async function testRequests() {
   const date = colorChallengeDate();
   const start = await call({ action: "start", date, stage: 1 });
@@ -75,9 +101,36 @@ async function testRequests() {
   }
   assert.equal((await call({ action: "start", date, stage: 5 })).status, 400);
   assert.equal((await call({ action: "check", date, stage: 1, guess: { hue: 360, saturation: 60, lightness: 60 } })).status, 400);
+
+  const past = "2000-01-01";
+  assert.equal((await call({ action: "start", date: past, stage: 1 })).status, 409);
+  releases.set(past, paletteHash(past));
+  assert.equal((await call({ action: "start", date, stage: 1 })).status, 200);
+  for (const day of [past, date]) {
+    releases.set(day, paletteHash(day));
+    const start = await call({ action: "start", date: day, stage: 1 });
+    assert.equal(start.status, 200);
+    const { leaf } = await start.json();
+    const check = { action: "check", date: day, stage: 1, guess: leaf };
+    assert.equal((await (await call(check)).json()).score, 100);
+    for (const hash of [null, "invalid"]) {
+      releases.set(day, hash);
+      for (const body of [{ action: "start", date: day, stage: 1 }, check]) {
+        const blocked = await call(body);
+        assert.equal(blocked.status, 409);
+        assert.deepEqual(Object.keys(await blocked.json()), ["message"]);
+      }
+    }
+  }
 }
 
-testRequests().then(() => {
+const context = Symbol.for("__cloudflare-context__");
+const previous = Reflect.get(globalThis, context);
+Reflect.set(globalThis, context, { env: { PLAY_DB: database } });
+testRequests().finally(() => {
+  if (previous === undefined) Reflect.deleteProperty(globalThis, context);
+  else Reflect.set(globalThis, context, previous);
+}).then(() => {
   console.log("Color challenge calendar, stages, scoring, and API checks passed.");
 }).catch((error: unknown) => {
   console.error(error);

@@ -2,9 +2,10 @@ import { z } from "zod";
 
 import { checkColor, colorChallengeDate, colorView } from "@/lib/color/challenge";
 import { COLOR_STAGES } from "@/lib/color/model";
+import { getQuestionStore } from "@/lib/play/store";
 
 const attempt = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: z.string().date(),
   stage: z.number().int().min(1).max(COLOR_STAGES),
 });
 
@@ -36,8 +37,15 @@ export async function POST(request: Request) {
   if (!data.success) return reply({ message: "Check the stage and colors, then try again." }, 400);
 
   const { date, stage } = data.data;
-  if (date !== colorChallengeDate()) {
-    return reply({ message: "A different daily challenge is active. Reload to play it." }, 409);
+  const today = colorChallengeDate();
+  const unavailable = { message: "This challenge is unavailable. Choose another day." };
+  if (date > today) return reply(unavailable, 409);
+  try {
+    const store = await getQuestionStore();
+    const status = await store.editionStatus(date);
+    if (status === "blocked" || (date < today && status !== "active")) return reply(unavailable, 409);
+  } catch {
+    return reply({ message: "The challenge is temporarily unavailable. Try again later." }, 503);
   }
 
   return data.data.action === "start"

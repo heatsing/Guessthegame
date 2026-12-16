@@ -68,7 +68,7 @@ type QuestionInput = {
 
 type CsvRow = { line: number; values: string[] };
 
-function readCsv(raw: string): CsvRow[] {
+export function readCsv(raw: string, trimFields = true): CsvRow[] {
   if (raw.includes("\0")) throw new Error("CSV contains a null character.");
 
   const input = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -80,7 +80,7 @@ function readCsv(raw: string): CsvRow[] {
   let rowLine = 1;
 
   function finishValue() {
-    values.push(value.trim());
+    values.push(trimFields ? value.trim() : value);
     value = "";
     mode = "start";
   }
@@ -139,7 +139,10 @@ function gameAnswerType(slug: string) {
 }
 
 export function preflightQuestions(raw: string) {
-  const [header, ...rows] = readCsv(raw);
+  return preflightQuestionRows(readCsv(raw));
+}
+
+export function preflightQuestionRows([header, ...rows]: CsvRow[], allowBookTypography = false) {
   if (!header || header.values.length !== columns.length ||
     !columns.every((column) => header.values.includes(column))) {
     throw new Error(`Expected CSV columns ${columns.join(", ")}.`);
@@ -219,7 +222,15 @@ export function preflightQuestions(raw: string) {
         }
         const canonical = normalizeTitle(config.answer);
         const names = [config.answer, ...config.aliases].map(normalizeTitle);
-        if (new Set(names).size !== names.length) issue("aliases repeat a normalized title.");
+        // Old daily book records include straight and curly apostrophes.
+        // Keep the original bytes for the editorial hash and grade both.
+        const originals = [config.answer, ...config.aliases];
+        const unique = allowBookTypography && gameSlug === "guess-the-book"
+          ? new Set(originals.map(name => name.replace(/[‘’‚‛]/g, "'"))).size
+          : names.length;
+        if (new Set(originals).size !== names.length || new Set(names).size !== unique) {
+          issue("aliases repeat a normalized title.");
+        }
         for (const name of new Set(names)) {
           const earlier = acceptedTitles.get(`${gameSlug}/${name}`);
           if (earlier && earlier.answer !== canonical) {
@@ -256,3 +267,4 @@ export function preflightQuestions(raw: string) {
 }
 
 export type { QuestionInput };
+export { columns as questionColumns };

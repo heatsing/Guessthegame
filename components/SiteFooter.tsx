@@ -10,6 +10,7 @@ export function SiteFooter() {
     <footer className={styles.footer}>
       <Brand className={styles.brand} />
       <nav aria-label="Footer">
+        <Link href="/archive" prefetch={false}>Past games</Link>
         {legalNav.map(({ href, label }) => (
           <Link href={href} key={href}>{label}</Link>
         ))}

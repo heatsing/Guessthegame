@@ -46,7 +46,7 @@ function sliderTrack(key: keyof Color, color: Color) {
   return `linear-gradient(90deg, ${hsl({ ...color, [key]: 0 })}, ${hsl({ ...color, [key]: 100 })})`;
 }
 
-export function ColorPlayer({ date }: { date: string }) {
+export function ColorPlayer({ date, archived = false }: { date: string; archived?: boolean }) {
   const key = `guess-the-color:${date}`;
   const [phase, setPhase] = useState<Phase>("ready");
   const [scores, setScores] = useState<number[]>([]);
@@ -226,13 +226,17 @@ export function ColorPlayer({ date }: { date: string }) {
         {phase === "finished" && (
           <div className={styles.finished}>
             <p><strong>{total} / {COLOR_STAGES * 100}</strong> points</p>
-            <p>Come back tomorrow for four new leaves.</p>
-            <Link href="/#games">Explore more guessing games</Link>
+            {archived ? <Link href="/archive" prefetch={false}>Choose another day</Link> : (
+              <>
+                <p>Come back tomorrow for four new leaves.</p>
+                <Link href="/#games">Explore more guessing games</Link>
+              </>
+            )}
           </div>
         )}
         {error && <p className={styles.error} role="alert">{error}</p>}
       </div>
-      <p className={styles.tally}>Today’s score <strong>{total} / {COLOR_STAGES * 100}</strong></p>
+      <p className={styles.tally}>{archived ? "Score" : "Today’s score"} <strong>{total} / {COLOR_STAGES * 100}</strong></p>
     </section>
   );
 }
