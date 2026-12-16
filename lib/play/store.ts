@@ -1,6 +1,8 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-import { dailyRoundLimit, isDailyClueGame } from "../daily";
+import { dailyDate, dailyRoundLimit, isDailyClueGame } from "../daily";
+import { colorView } from "../color/challenge";
+import { COLOR_STAGES } from "../color/model";
 import { STATISTICS_SQL, type GameStatistics } from "./statistics";
 import type { AnswerConfig, PlayResult, PrivateRound, Source, SpellingProgress } from "./types";
 
@@ -50,6 +52,7 @@ type SelectionOptions = {
   difficulty?: string;
   prefetch?: boolean;
   dailySeed?: number;
+  editionDay?: string;
   afterDailyQuestion?: { id: string; revision: number };
 };
 
@@ -58,6 +61,7 @@ const availableQuestions = `
   JOIN question_revisions AS v
     ON v.question_id = q.id AND v.revision = q.published_revision
   WHERE q.game_slug = ? AND q.status = 'published'
+    AND q.id NOT GLOB 'edition:*'
     AND q.published_revision IS NOT NULL AND v.invalidated_at IS NULL
     AND (q.available_at IS NULL OR q.available_at <= ?)
     AND (? IS NULL OR q.topic_slug = ?) AND (? IS NULL OR q.difficulty = ?)
@@ -112,6 +116,42 @@ function unpackRound(row: RoundRow): PrivateRound {
 export class QuestionStore {
   constructor(private readonly db: PlayDatabase) {}
 
+  // Workers and D1 migrations roll out separately. Keep the existing daily
+  // selector available on databases that have not installed editions yet.
+  private async hasEditions() {
+    return !!await this.db.prepare(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'daily_editions'",
+    ).first();
+  }
+
+  async editionStatus(day: string): Promise<"missing" | "active" | "blocked"> {
+    if (day > dailyDate()) return "blocked";
+    if (!await this.hasEditions()) return "missing";
+    const row = await this.db.prepare(`
+      SELECT a.color_hash FROM daily_editions e LEFT JOIN active_editions a ON a.day = e.day
+      WHERE e.day = ?
+    `).bind(day).first<{ color_hash: string | null }>();
+    if (!row) return "missing";
+    if (!row.color_hash) return "blocked";
+    return await this.matchesPalette(day, row.color_hash) ? "active" : "blocked";
+  }
+
+  private async matchesPalette(day: string, expected: string) {
+    const targets = Array.from({ length: COLOR_STAGES }, (_, i) => colorView(day, i + 1).leaf);
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(targets)));
+    const hex = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+    return hex === expected;
+  }
+
+  async listEditionDates() {
+    if (!await this.hasEditions()) return [];
+    const { results } = await this.db.prepare(
+      "SELECT day, color_hash FROM active_editions WHERE day < ? ORDER BY day DESC",
+    ).bind(dailyDate()).all<{ day: string; color_hash: string }>();
+    const valid = await Promise.all(results.map(row => this.matchesPalette(row.day, row.color_hash)));
+    return results.filter((_, index) => valid[index]).map(row => row.day);
+  }
+
   async countAvailable(gameSlug: string, { topic, difficulty }: Pick<SelectionOptions, "topic" | "difficulty">) {
     const row = await this.db.prepare(`SELECT COUNT(*) AS count ${availableQuestions}`)
       .bind(gameSlug, Date.now(), topic ?? null, topic ?? null, difficulty ?? null, difficulty ?? null)
@@ -128,12 +168,35 @@ export class QuestionStore {
       difficulty,
       prefetch = false,
       dailySeed,
+      editionDay,
       afterDailyQuestion,
     }: SelectionOptions = {},
   ): Promise<PrivateRound | null> {
     const roundId = crypto.randomUUID();
     const now = Date.now();
     const select = this.db.prepare(selectRound).bind(gameSlug, roundId);
+    if (editionDay) {
+      if (!isDailyClueGame(gameSlug) || editionDay > dailyDate()) return null;
+      const insert = this.db.prepare(`
+        INSERT INTO game_rounds (id, question_id, question_revision, session_id, created_at, activated_at)
+        WITH ordered AS (
+          SELECT s.question_id, s.revision,
+            lag(s.question_id) OVER sequence AS previous_id,
+            lag(s.revision) OVER sequence AS previous_revision
+          FROM daily_slots s JOIN active_editions e ON e.day = s.day
+          JOIN questions q ON q.id = s.question_id
+          WHERE s.day = ? AND q.game_slug = ?
+          WINDOW sequence AS (ORDER BY s.slot)
+        )
+        SELECT ?, question_id, revision, ?, ?, ? FROM ordered
+        WHERE previous_id IS ? AND previous_revision IS ?
+      `).bind(
+        editionDay, gameSlug, roundId, sessionId ?? null, now, sessionId && !prefetch ? now : null,
+        afterDailyQuestion?.id ?? null, afterDailyQuestion?.revision ?? null,
+      );
+      const [, selected] = await this.db.batch<RoundRow>([insert, select]);
+      return selected.results[0] ? unpackRound(selected.results[0]) : null;
+    }
     // Bound the date-seeded pool BEFORE accounting for history. Only a
     // server-loaded predecessor can advance the cursor, never a client list.
     if (dailySeed !== undefined && isDailyClueGame(gameSlug)) {

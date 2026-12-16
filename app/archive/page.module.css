@@ -1,0 +1,93 @@
+.header nav,
+.main {
+  width: min(100% - 32px, 820px);
+  margin-inline: auto;
+}
+
+.header {
+  background: #f5efff;
+}
+
+.header nav,
+.brand,
+.editionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  color: var(--game-accent, #55328f);
+  font-weight: 650;
+}
+
+.header nav {
+  min-height: 68px;
+  justify-content: space-between;
+}
+
+.brand {
+  gap: 0.5rem;
+  font-weight: 780;
+}
+
+.editionLinks {
+  margin-bottom: 0.7rem;
+  font-size: 0.875rem;
+}
+
+.editionLinks a:last-child {
+  margin-left: auto;
+}
+
+.editionLinks a,
+.header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.main {
+  padding-block: 2.5rem 4rem;
+  color: #2b1943;
+}
+
+.main h1 {
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.main p {
+  margin-block: 0.5rem 1.5rem;
+  color: var(--muted);
+}
+
+.main section {
+  padding-block: 1.25rem;
+  border-top: 1px solid #e2d4f1;
+}
+
+.main h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.main ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.main li a {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 0.7rem;
+  color: #55328f;
+  background: #f5efff;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.main li a:is(:hover, :focus-visible) {
+  background: #e2d4f1;
+}

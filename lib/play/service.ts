@@ -40,17 +40,27 @@ export async function loadPuzzlePreview(gameSlug: "yes-or-no" | "guess-the-movie
 }
 
 export async function loadGame(game: PlayGame, selection: { topic?: string; difficulty?: string }, daily?: string) {
+  const unavailable = { round: null, topics: [], dailyCount: 0, edition: null };
   try {
     const store = await getQuestionStore();
+    if (daily && isDailyClueGame(game.slug)) {
+      const status = await store.editionStatus(daily);
+      if (status === "active") {
+        const round = await store.startRound(game.slug, { editionDay: daily });
+        if (!round) return unavailable;
+        return { round: toPublicRound(round), topics: [], dailyCount: dailyRoundLimit, edition: daily };
+      }
+      if (status === "blocked" || daily !== dailyDate()) return unavailable;
+    }
     const [round, topics, available] = await Promise.all([
       store.startRound(game.slug, { ...selection, dailySeed: daily ? dailyOrderSeed(daily) : undefined }),
       store.listTopics(game.slug),
       daily ? store.countAvailable(game.slug, selection) : Promise.resolve(0),
     ]);
-    return { round: round && toPublicRound(round), topics, dailyCount: Math.min(dailyRoundLimit, available) };
+    return { round: round && toPublicRound(round), topics, dailyCount: Math.min(dailyRoundLimit, available), edition: null };
   } catch (error) {
     console.error("Could not load first question", game.slug, error);
-    return { round: null, topics: [], dailyCount: 0 };
+    return unavailable;
   }
 }
 
@@ -91,13 +101,17 @@ export async function loadNextRound(
   gameSlug: string,
   { roundId, sessionId, daily, ...selection }: RoundRequest & NonNullable<Parameters<QuestionStore["startRound"]>[1]> & { daily?: string },
 ) {
-  if (daily && daily !== dailyDate(new Date(), gameSlug)) {
+  const editionStatus = daily && isDailyClueGame(gameSlug) ? await store.editionStatus(daily) : "missing";
+  if (editionStatus === "blocked" || (daily && daily !== dailyDate(new Date(), gameSlug) && editionStatus !== "active")) {
     return { status: 410, body: { code: "expired", message: "This daily set has ended. Refresh for today’s questions." } };
   }
   const previous = await store.getRound(gameSlug, roundId);
   if (!previous || previous.sessionId !== sessionId) return { status: 410, body: expired };
+  if (daily && editionStatus === "active" && !previous.question.questionId.startsWith("edition:")) {
+    return { status: 410, body: expired };
+  }
 
-  if (daily && isDailyClueGame(gameSlug) && dailyDate(new Date(previous.createdAt), gameSlug) !== daily) {
+  if (daily && editionStatus !== "active" && isDailyClueGame(gameSlug) && dailyDate(new Date(previous.createdAt), gameSlug) !== daily) {
     return { status: 410, body: expired };
   }
 
@@ -112,6 +126,7 @@ export async function loadNextRound(
   const recentQuestionIds = [previous.question.questionId, ...(selection.recentQuestionIds ?? [])];
   const next = await store.startRound(gameSlug, {
     ...selection, recentQuestionIds, sessionId, dailySeed: daily ? dailyOrderSeed(daily) : undefined,
+    editionDay: editionStatus === "active" ? daily : undefined,
     afterDailyQuestion: daily ? { id: previous.question.questionId, revision: previous.question.revision } : undefined,
   });
   return next

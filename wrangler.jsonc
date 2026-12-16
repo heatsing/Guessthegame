@@ -3,6 +3,8 @@
   "name": "guessthegame",
   "main": "worker.mjs",
   "workers_dev": true,
+  // Branch previews build the Worker without production D1 or service bindings.
+  "previews": {},
   "routes": [
     { "pattern": "guessthegame.net", "custom_domain": true },
     { "pattern": "www.guessthegame.net", "custom_domain": true },

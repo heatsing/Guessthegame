@@ -1,6 +1,8 @@
 import type { Viewport } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { z } from "zod";
 
 import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -8,8 +10,10 @@ import { DailyReset } from "@/components/DailyReset";
 import { ColorPlayer } from "@/components/color/ColorPlayer";
 import { colorChallengeDate } from "@/lib/color/challenge";
 import { hsl } from "@/lib/color/model";
+import { getQuestionStore } from "@/lib/play/store";
 import { pageMetadata } from "@/lib/seo";
 
+import archive from "../archive/page.module.css";
 import styles from "./page.module.css";
 
 export const metadata = pageMetadata(
@@ -40,9 +44,17 @@ const practiceColors = [
   },
 ];
 
-export default async function GuessTheColorPage() {
+export default async function GuessTheColorPage({ searchParams }: PageProps<"/guess-the-color">) {
   await connection();
-  const date = colorChallengeDate();
+  const today = colorChallengeDate();
+  const { date } = await searchParams;
+  if (date !== undefined && (
+    typeof date !== "string" || !z.string().date().safeParse(date).success || date >= today
+  )) notFound();
+  const status = await getQuestionStore()
+    .then((store) => store.editionStatus(date ?? today))
+    .catch(() => "blocked" as const);
+  if (date && status !== "active") notFound();
 
   return (
     <div className={styles.page}>
@@ -53,8 +65,23 @@ export default async function GuessTheColorPage() {
         </nav>
       </header>
       <main className={styles.main}>
-        <DailyReset day={date} />
-        <ColorPlayer date={date} key={date} />
+        <div className={archive.editionLinks}>
+          {date ? (
+            <>
+              <time dateTime={date}>{date}</time>
+              <Link href="/guess-the-color" prefetch={false}>Play today</Link>
+            </>
+          ) : <DailyReset day={today} />}
+          <Link href="/archive" prefetch={false}>Past games</Link>
+        </div>
+        {status === "blocked" ? (
+          <>
+            <h1 id="color-game-title">Guess the Color</h1>
+            <p role="status">This challenge is unavailable. Please try again later.</p>
+          </>
+        ) : (
+          <ColorPlayer date={date ?? today} archived={Boolean(date)} key={date ?? today} />
+        )}
         <article className={styles.guide} aria-labelledby="color-rules">
           <section>
             <h2 id="color-rules">How to play Guess the Color</h2>
@@ -128,7 +155,9 @@ export default async function GuessTheColorPage() {
             <dl className={styles.questions}>
               <div>
                 <dt>When does the daily color challenge reset?</dt>
-                <dd>A new challenge starts at midnight Beijing time (UTC+8). Return to this tab after the reset to start the new set.</dd>
+                <dd>A new challenge starts at midnight Beijing time (UTC+8). {date
+                  ? "Past games stay on the date you chose. Select Play today to see the latest challenge."
+                  : "Return to this tab after the reset to start the new set."}</dd>
               </div>
               <div>
                 <dt>Does everyone get the same colors?</dt>

@@ -7,15 +7,16 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "opennextjs-cloudflare build",
+    "build:next": "next build",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv --include-runtime false cloudflare-env.d.ts",
     "start": "next start",
     "lint": "eslint",
-    "test:play": "tsx scripts/play-grading.test.ts && tsx scripts/play-title-identifiers.test.ts && tsx scripts/play-reasoning.test.ts && tsx scripts/play-store.test.ts && tsx scripts/play-editorial.test.ts",
-    "test": "npm run test:play && tsx scripts/color.test.ts && tsx scripts/continuous.test.ts && tsx scripts/legal-pages.test.ts && tsx scripts/seo.test.ts"
+    "test:play": "node --import tsx scripts/play-grading.test.ts && node --import tsx scripts/play-title-identifiers.test.ts && node --import tsx scripts/play-reasoning.test.ts && node --import tsx scripts/play-store.test.ts && node --import tsx scripts/play-editorial.test.ts && node --import tsx scripts/daily-validation.test.ts && node --import tsx scripts/daily-editions.test.ts",
+    "test": "npm run test:play && node --import tsx scripts/color.test.ts && node --import tsx scripts/continuous.test.ts && node --import tsx scripts/legal-pages.test.ts && node --import tsx scripts/seo.test.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.6",
