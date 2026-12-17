@@ -14,6 +14,13 @@ export const passwordGame = {
   rule: "Edit one fictional password. Each new rule stays active. Fix broken rules as they appear and solve all 35 together. Never use a real password.",
 } as const;
 
+export const songGame = {
+  slug: "guess-the-song",
+  name: "Guess the Song",
+  description: "Name the tune from a tiny audio clue. Unlock more seconds if you need them.",
+  rule: "Listen to the 0.1-second melody, unlock more time if needed, and choose the song title. Shorter clues earn more points. Seven tracks per daily mix, or play unlimited practice.",
+} as const;
+
 type FeaturedGame = {
   slug: typeof colorGame.slug | (typeof playGames)[number]["slug"];
   name: string;

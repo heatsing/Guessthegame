@@ -22,6 +22,7 @@ const gamePaths = [
   "/yes-or-no",
   "/guess-the-color",
   "/guess-the-password",
+  "/guess-the-song",
 ];
 
 const urls = buildSitemapEntries(origin).map(({ url }) => url);

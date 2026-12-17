@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { songs, songById } from "../lib/song/catalog";
+import { CLIP_SECONDS, MAXIMUM_SCORE, SONG_ROUNDS, dailySongIds, melodyNotes, newRun, parseRun, practiceSongIds, resolveRound, scoreFor, searchSongs } from "../lib/song/game";
+
+assert.equal(songs.length, 35);
+assert.equal(songById.size, songs.length);
+assert.equal(new Set(songs.map(s => s.title)).size, songs.length);
+for (const song of songs) {
+  const notes = melodyNotes(song);
+  assert.ok(notes.length >= 12, song.title + " has a full phrase");
+  assert.ok(notes.every(n => Number.isFinite(n.frequency) && n.frequency >= 0 && n.seconds > 0));
+  assert.ok(notes.reduce((t, n) => t+n.seconds, 0) > 3, song.title + " has enough music");
+}
+const date = "2026-12-18";
+const daily = dailySongIds(date);
+assert.equal(daily.length, SONG_ROUNDS);
+assert.deepEqual(daily, dailySongIds(date));
+assert.equal(new Set(daily).size, SONG_ROUNDS);
+assert.notDeepEqual(daily, dailySongIds("2026-12-19"));
+for (let i=0; i<375; i++) {
+  const day = new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);
+  const ids = dailySongIds(day);
+  assert.equal(ids.length, SONG_ROUNDS, day);
+  assert.equal(new Set(ids).size, SONG_ROUNDS, day);
+  assert.ok(ids.every(id => songById.has(id)));
+}
+const practice = practiceSongIds(123, daily);
+assert.equal(practice.length, SONG_ROUNDS);
+assert.equal(new Set(practice).size, SONG_ROUNDS);
+assert.ok(practice.every(id => !daily.includes(id)));
+assert.equal(searchSongs("fur elise")[0].id, "elise");
+assert.equal(searchSongs("happy birthday")[0].id, "birthday");
+assert.ok(searchSongs("beethoven").some(song => song.id === "fifth"));
+assert.equal(searchSongs("nonexistent-12345").length, 0);
+assert.equal(scoreFor(0), 1000);
+assert.equal(scoreFor(0,2),850);
+assert.equal(scoreFor(6,10),0);
+assert.equal(MAXIMUM_SCORE, 7000);
+for(let i=1;i<CLIP_SECONDS.length;i++) assert.ok(scoreFor(i)<scoreFor(i-1));
+let run = newRun(daily);
+run = {...run, heard: true, level:2, wrong:[practice[0]]};
+const restored = parseRun(JSON.stringify(run), daily);
+assert.deepEqual(restored, run);
+assert.equal(parseRun(JSON.stringify(run),practice),null);
+const correct = resolveRound(run,true);
+assert.equal(correct.results[0].points, scoreFor(2,1));
+assert.equal(correct.results[0].seconds,1);
+assert.equal(correct.level,0);
+assert.equal(correct.heard,false);
+const skipped = resolveRound(correct,false);
+assert.equal(skipped.results[1].points,0);
+assert.equal(skipped.results[1].correct,false);
+let perfect = newRun(practice);
+for(let i=0;i<SONG_ROUNDS;i++) perfect = resolveRound(perfect,true);
+assert.equal(perfect.results.reduce((n,r)=>n+r.points,0), MAXIMUM_SCORE);
+assert.strictEqual(resolveRound(perfect,true),perfect);
+assert.deepEqual(parseRun(JSON.stringify(perfect)),perfect);
+assert.equal(parseRun(JSON.stringify({...run,level:99})),null);
+assert.equal(parseRun("bad json"),null);
+console.log("Song catalog, playable note phrases, daily and unlimited runs, answer search, scoring and progress passed.");
