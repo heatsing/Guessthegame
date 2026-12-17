@@ -218,6 +218,8 @@
 .gameCard[data-game="guess-the-plant"] { --card-fill: #d9f8e3; }
 .gameCard[data-game="guess-the-size"] { --card-fill: #fff0b8; }
 .gameCard[data-game="yes-or-no"] { --card-fill: #d0f3ef; }
+.gameCard[data-game="guess-the-country"] { --card-fill: #d8edff; }
+.gameCard[data-game="guess-the-flag"] { --card-fill: #eee0fb; }
 .gameCard[data-game="guess-the-song"] { --card-fill: #fce3bb; }
 .songArt { display: grid; place-items: center; min-height: 0; overflow: hidden; }
 .songArt > div { transform: scale(.9); }

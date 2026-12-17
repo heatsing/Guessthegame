@@ -1,7 +1,7 @@
 import type { Metadata, MetadataRoute } from "next";
 
 import { blogPath, posts } from "@/lib/blog";
-import { colorGame, passwordGame, songGame } from "@/lib/home-games";
+import { colorGame, passwordGame, songGame, countryGame, flagGame } from "@/lib/home-games";
 import { playGames } from "@/lib/play/games";
 import { site } from "@/lib/site";
 
@@ -14,7 +14,7 @@ export const SITEMAP_STATIC_PATHS = [
 
 export const homeTitle = `Daily Online Guessing Games | ${site.name}`;
 export const homeDescription =
-  "Play free daily guessing games. Guess movies, books, words and plants from written clues, name songs from sound, match colors, estimate sizes or try the 35-rule password puzzle.";
+  "Play free daily guessing games. Guess movies, books and words from written clues, name songs, countries and flags, match colors and solve puzzles.";
 
 export function siteOrigin(url: string = site.url): string {
   return url.replace(/\/+$/, "");
@@ -35,6 +35,8 @@ export function buildSitemapEntries(origin: string = site.url): MetadataRoute.Si
     `/${colorGame.slug}`,
     `/${passwordGame.slug}`,
     `/${songGame.slug}`,
+    `/${countryGame.slug}`,
+    `/${flagGame.slug}`,
     ...posts.map(blogPath),
   ].map((path) => ({ url: absoluteUrl(path, origin) }));
 }

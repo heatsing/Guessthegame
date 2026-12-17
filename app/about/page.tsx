@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { StaticPage } from "@/components/StaticPage";
-import { colorGame, passwordGame, songGame } from "@/lib/home-games";
+import { colorGame, passwordGame, songGame, countryGame, flagGame } from "@/lib/home-games";
 import { pageMetadata } from "@/lib/legal/metadata";
 import { playGames } from "@/lib/play/games";
 import { site } from "@/lib/site";
@@ -39,6 +39,9 @@ export default function AboutPage() {
           <Link href={`/${songGame.slug}`}>{songGame.name}</Link>
           <p>{songGame.description}</p>
         </li>
+        {[countryGame, flagGame].map(game => <li key={game.slug}>
+          <Link href={`/${game.slug}`}>{game.name}</Link><p>{game.description}</p>
+        </li>)}
         <li>
           <Link href={`/${passwordGame.slug}`}>{passwordGame.name}</Link>
           <p>{passwordGame.description}</p>

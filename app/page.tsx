@@ -5,6 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { Treasure } from "@/components/continuous/Treasure";
+import { GeoArt } from "@/components/country/GeoArt";
 import { SongArt } from "@/components/song/SongArt";
 import { Brand } from "@/components/Brand";
 import { GuideArt } from "@/components/home/GuideArt";
@@ -13,7 +14,7 @@ import { HomeHeroArt } from "@/components/home/HomeHeroArt";
 import { HomePuzzles } from "@/components/home/HomePuzzles";
 import { blogPath, posts } from "@/lib/blog";
 import { dailyRoundLimit } from "@/lib/daily";
-import { featuredGame, colorGame, passwordGame, songGame } from "@/lib/home-games";
+import { featuredGame, colorGame, passwordGame, songGame, countryGame, flagGame } from "@/lib/home-games";
 import { legalNav } from "@/lib/legal/nav";
 import { playGames } from "@/lib/play/games";
 import { loadPuzzlePreview } from "@/lib/play/service";
@@ -49,7 +50,7 @@ export default async function Home() {
   await connection();
   const [quick, movie] = await Promise.all([loadPuzzlePreview("yes-or-no"), loadPuzzlePreview("guess-the-movie")]);
   const year = new Date().getUTCFullYear();
-  const games = [...playGames, colorGame, passwordGame, songGame];
+  const games = [...playGames, colorGame, passwordGame, songGame, countryGame, flagGame];
   const randomGame = games[randomInt(games.length)];
   const featureColor = featuredGame.slug === colorGame.slug;
 
@@ -110,6 +111,15 @@ export default async function Home() {
               </Link>
               <Link href="/guess-the-song?mode=practice" prefetch={false} className={styles.practiceLink} aria-label="Practice Guess the Song">Practice</Link>
             </li>
+            {[countryGame, flagGame].map(game => (
+              <li key={game.slug}>
+                <Link href={`/${game.slug}`} prefetch={false} className={styles.gameCard} data-game={game.slug}>
+                  <span className={styles.cardHeading}><strong>{game.name}</strong><span className={styles.cardArrow}><Arrow /></span></span>
+                  <GeoArt kind={game.slug === "guess-the-country" ? "country" : "flag"} />
+                </Link>
+                <Link href={`/${game.slug}?mode=practice`} prefetch={false} className={styles.practiceLink} aria-label={`Practice ${game.name}`}>Practice</Link>
+              </li>
+            ))}
           </ul>
         </section>
 

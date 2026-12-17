@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
 import { StaticPage } from "@/components/StaticPage";
-import { colorGame, passwordGame, songGame } from "@/lib/home-games";
+import { colorGame, passwordGame, songGame, countryGame, flagGame } from "@/lib/home-games";
 import { HOW_TO_PLAY_FAQS, howToPlayFaqJsonLd } from "@/lib/legal/faq";
 import { pageMetadata } from "@/lib/legal/metadata";
 import { playGames } from "@/lib/play/games";
@@ -40,6 +40,10 @@ export default function HowToPlayPage() {
           <h3><Link href={`/${songGame.slug}`}>{songGame.name}</Link></h3>
           <p>{songGame.rule}</p>
         </section>
+
+        {[countryGame, flagGame].map(game => <section key={game.slug}>
+          <h3><Link href={`/${game.slug}`}>{game.name}</Link></h3><p>{game.rule}</p>
+        </section>)}
 
         <h2>Continuous challenges</h2>
         <section>

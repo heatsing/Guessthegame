@@ -1,0 +1,9 @@
+.art{position:relative;width:100%;height:100%;min-height:90px;display:grid;place-items:center;isolation:isolate}
+.globe{font-size:clamp(73px,10vw,130px);line-height:1;filter:drop-shadow(3px 6px 0 #412d6326);transform:rotate(-14deg)}
+.pin,.compass,.flagOne,.flagTwo,.flagThree{position:absolute;line-height:1;filter:drop-shadow(2px 4px 0 #412d6330)}
+.pin{font-size:40px;top:8%;left:55%;transform:rotate(12deg)}
+.compass{font-size:52px;bottom:3%;right:14%;transform:rotate(12deg)}
+.flagOne,.flagTwo,.flagThree{font-size:clamp(42px,6vw,72px)}
+.flagOne{left:19%;top:18%;transform:rotate(-13deg)}.flagTwo{left:44%;top:6%;transform:rotate(11deg)}.flagThree{left:36%;bottom:3%;transform:rotate(-7deg)}
+.question{position:absolute;right:13%;bottom:0;font:900 clamp(34px,6vw,66px)/1 sans-serif;color:#613b8c;text-shadow:2px 3px #fef5ff}
+@media(max-width:500px){.globe{font-size:64px}.pin{font-size:28px}.compass{font-size:34px}.flagOne,.flagTwo,.flagThree{font-size:38px}.art{min-height:55px}.question{font-size:38px}}
